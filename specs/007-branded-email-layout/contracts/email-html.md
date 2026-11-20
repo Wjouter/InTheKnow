@@ -13,8 +13,9 @@ inserted value is HTML-encoded. The plain-text part, subject, headers and recipi
 <head>
   meta charset utf-8, viewport, x-apple-disable-message-reformatting,
   format-detection (telephone=no,date=no,address=no,email=no),
-  color-scheme light, supported-color-schemes light
+  color-scheme / supported-color-schemes per theme (specs/012 contracts/email-theme.md)
   <style> phone block + :root color-scheme + a[x-apple-data-detectors] </style>
+  <style> @media (prefers-color-scheme:dark) block, device theme only (specs/012) </style>
   <!--[if mso]><style> Arial fallback </style><![endif]-->
 </head>
 <body bgcolor="#f0f0f0" style="margin:0;padding:0;background-color:#f0f0f0">
@@ -60,4 +61,5 @@ calendar names, are at most 200 bytes once encoded, the "…" included when shor
 - Every colour in the HTML is in the palette; every text pair ≥ 4.5:1 except the wordmark (SC-003).
 - HTML of a changes email with `Notifier.Listed` long Dutch changes, one calendar each, with values that grow when
   encoded, < 100 000 UTF-8 bytes (SC-007).
-- `<html lang>`, the light-mode and format-detection metas and the 600px card are present in every kind.
+- `<html lang>`, the colour-scheme metas (per theme, see [specs/012 contracts/email-theme.md](../../012-dark-email/contracts/email-theme.md)),
+  the format-detection meta and the 600px card are present in every kind.

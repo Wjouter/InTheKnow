@@ -74,7 +74,7 @@ public partial class EmailChannelTests
 
     // FR-008: the footer sits below the card, not in it.
     internal static void AssertFooterBelowCard(string html, string footer) =>
-        Assert.Matches("</td></tr></table>\\s*<div style=\"max-width:600px[^>]*>\\s*<p[^>]*>" + Regex.Escape(Encoder.Encode(footer)), html);
+        Assert.Matches("</td></tr></table>\\s*<div class=\"d-mt\" style=\"max-width:600px[^>]*>\\s*<p[^>]*>" + Regex.Escape(Encoder.Encode(footer)), html);
 
     // WCAG 2.x relative luminance and contrast ratio.
     static double Luminance(string hex)
@@ -114,10 +114,10 @@ public partial class EmailChannelTests
         Assert.Matches("<h1[^>]*>3 timetable changes – Minor robotics</h1>", html);
         Assert.Equal(1, Count(html, "<h2"));
         Assert.Equal(3, Count(html, "<strong"));
-        Assert.Equal(3, Count(html, "border-top:1px solid " + EmailChannel.Border));
-        Assert.Contains($"color:{EmailChannel.FieldFg};background-color:{EmailChannel.FieldBg}\">Rooms</span>", html);
+        Assert.Equal(3, Count(html, "border-top:1px solid " + EmailPalette.Light.Border));
+        Assert.Contains($"color:{EmailPalette.Light.FieldFg};background-color:{EmailPalette.Light.FieldBg}\">Rooms</span>", html);
         Assert.Contains("AL00.A1.38 → AL00.A1.20</div>", html);
-        Assert.Contains($"color:{EmailChannel.Muted};background-color:{EmailChannel.Page}\">Status</span>", html); // low priority is grey
+        Assert.Contains($"color:{EmailPalette.Light.LowFg};background-color:{EmailPalette.Light.LowBg}\">Status</span>", html); // low priority is grey
         Assert.Contains("tentative → confirmed</div>", html);
         Assert.Contains(">Time</span>", html);
         Assert.DoesNotContain("Time</div>", html); // a time change has no "what" line
@@ -139,8 +139,8 @@ public partial class EmailChannelTests
         Assert.Contains("Removed: Online", text);
         Assert.Contains("Tue 6 Oct 2026 08:30–10:00", text);
 
-        Assert.Contains($"color:{EmailChannel.AddedFg};background-color:{EmailChannel.AddedBg}\">Added</span>", html);
-        Assert.Contains($"color:{EmailChannel.RemovedFg};background-color:{EmailChannel.RemovedBg}\">Removed</span>", html);
+        Assert.Contains($"color:{EmailPalette.Light.AddedFg};background-color:{EmailPalette.Light.AddedBg}\">Added</span>", html);
+        Assert.Contains($"color:{EmailPalette.Light.RemovedFg};background-color:{EmailPalette.Light.RemovedBg}\">Removed</span>", html);
         Assert.Contains("AL00.A1.20, AL00.A1.23</div>", html); // where it is, without the label prefix
         Assert.Contains("Online</div>", html);
         Assert.Contains("Tue 6 Oct 2026 08:30–10:00</div>", html);
@@ -156,7 +156,7 @@ public partial class EmailChannelTests
 
         // One section per calendar, in order, each with its settings link.
         var html = Render(Changes("en", Amsterdam, 0, Group(1, "A", Room), Group(2, "B", Status))).Html;
-        Assert.Matches($"<h2[^>]*>A</h2><p[^>]*><a href=\"{Regex.Escape(Frontend)}/calendars/1/notifications\"[^>]*>[^<]*</a></p>(?s:.*)<h2[^>]*>B</h2><p[^>]*><a href=\"{Regex.Escape(Frontend)}/calendars/2/notifications\"", html);
+        Assert.Matches($"<h2[^>]*>A</h2><p[^>]*><a [^>]*href=\"{Regex.Escape(Frontend)}/calendars/1/notifications\"[^>]*>[^<]*</a></p>(?s:.*)<h2[^>]*>B</h2><p[^>]*><a [^>]*href=\"{Regex.Escape(Frontend)}/calendars/2/notifications\"", html);
     }
 
     [Fact]
@@ -191,31 +191,157 @@ public partial class EmailChannelTests
         }
     }
 
-    // FR-002, FR-004, FR-006, FR-019, FR-020, SC-003: the same shell and the same palette in every kind and language.
-    [Fact]
-    public void ShellAndPalette()
+    // FR-002, FR-004, FR-006, FR-019, FR-020, SC-003: the same shell and the same palette in every kind, language and theme.
+    [Theory]
+    [InlineData("device", "light dark")]
+    [InlineData("light", "light")]
+    [InlineData("dark", "dark")]
+    public void ShellAndPalette(string themeName, string scheme)
     {
+        var theme = EmailThemes.Parse(themeName);
         foreach (var language in new[] { "en", "nl" })
             foreach (var (name, message) in EmailFixtures(language))
             {
-                var html = Render(message).Html;
+                var html = Render(message with { Theme = theme }).Html;
                 Assert.Contains($"<html lang=\"{language}\">", html);
                 Assert.Contains("name=\"format-detection\" content=\"telephone=no,date=no,address=no,email=no\"", html);
-                Assert.Contains("name=\"color-scheme\" content=\"light\"", html);
-                Assert.Contains("name=\"supported-color-schemes\" content=\"light\"", html);
+                Assert.Contains($"<meta name=\"color-scheme\" content=\"{scheme}\"><meta name=\"supported-color-schemes\" content=\"{scheme}\">", html);
                 Assert.Contains("max-width:600px", html);
                 Assert.Contains("<table role=\"presentation\" width=\"600\" align=\"center\">", html);
                 Assert.Contains("<h1 ", html);
                 Assert.DoesNotContain("<script", html);
                 Assert.DoesNotContain("<img", html);
+                // 012 FR-005: inline and in both <style> elements, only palette colours.
                 Assert.All(Regex.Matches(html, "#[0-9a-fA-F]{6}\\b"), c => Assert.True(EmailChannel.Palette.Contains(c.Value), $"{name}.{language}: {c.Value}"));
+                // US2-3: the phone rules are in the first <style> in every theme.
+                Assert.Contains($"<style>@media (max-width:480px){{.px{{padding:20px!important}}.h1{{font-size:24px!important}}}}:root{{color-scheme:{scheme};supported-color-schemes:{scheme}}}", html);
             }
     }
 
-    // FR-021, SC-003.
+    // FR-005, SC-003: every text pair of both palettes; the wordmark is large text.
     [Fact]
-    public void TextColoursHaveContrast() =>
+    public void TextColoursHaveContrast()
+    {
         Assert.All(EmailChannel.TextPairs, p => Assert.True(Contrast(p.Fg, p.Bg) >= 4.5, $"{p.Fg} on {p.Bg}: {Contrast(p.Fg, p.Bg):0.00}"));
+        Assert.All(EmailChannel.LargeTextPairs, p => Assert.True(Contrast(p.Fg, p.Bg) >= 3, $"{p.Fg} on {p.Bg}: {Contrast(p.Fg, p.Bg):0.00}"));
+        Assert.Contains(("#d4d4cf", "#1c1c1a"), EmailChannel.TextPairs); // the dark pairs are in the list
+    }
+
+    [GeneratedRegex("(?:style|bgcolor)=\"([^\"]*)\"")] private static partial Regex InlineColour();
+    [GeneratedRegex("<style>@media \\(prefers-color-scheme:dark\\)\\{(.*?)\\}</style>")] private static partial Regex DarkStyle();
+    [GeneratedRegex("\\.(d-[a-z]+)\\{([^}]*)\\}")] private static partial Regex Rule();
+    [GeneratedRegex(" class=\"([^\"]*)\"")] private static partial Regex ClassAttr();
+
+    // The colours in style="…" and bgcolor="…" attributes.
+    static IEnumerable<string> InlineColours(string html) =>
+        InlineColour().Matches(html).SelectMany(m => Regex.Matches(m.Groups[1].Value, "#[0-9a-fA-F]{6}\\b").Select(c => c.Value));
+
+    // 012 FR-001, FR-002: the default theme carries both versions: light inline, dark in its own <style>.
+    [Theory]
+    [InlineData("en")]
+    [InlineData("nl")]
+    public void DeviceThemeCarriesBothVersions(string language)
+    {
+        foreach (var (name, message) in EmailFixtures(language))
+        {
+            Assert.Equal(EmailTheme.Device, message.Theme); // the default
+            var html = Render(message).Html;
+            Assert.Contains("<meta name=\"color-scheme\" content=\"light dark\"><meta name=\"supported-color-schemes\" content=\"light dark\">", html);
+            Assert.Contains(":root{color-scheme:light dark;supported-color-schemes:light dark}a[x-apple-data-detectors]", html);
+            Assert.Equal(1, Count(html, "@media (prefers-color-scheme:dark){"));
+            Assert.Single(DarkStyle().Matches(html)); // a separate <style> element
+            Assert.Contains("</style><style>@media (prefers-color-scheme:dark){", html);
+            Assert.All(InlineColours(html), c => Assert.Contains(c, EmailPalette.Light.Colours));
+        }
+    }
+
+    // The dark colour of every hook (contracts/email-theme.md "Hooks", research R4), written out here so the test does not reuse the code's table.
+    static readonly Dictionary<string, string> DarkRules = new()
+    {
+        ["d-pg"] = "background-color:#141413!important",
+        ["d-cd"] = "background-color:#1c1c1a!important;border-color:#343431!important",
+        ["d-bd"] = "color:#d4d4cf!important",
+        ["d-ik"] = "color:#f5f5f2!important",
+        ["d-kn"] = "color:#ec51a7!important",
+        ["d-ln"] = "color:#ec51a7!important",
+        ["d-mt"] = "color:#a6a6a0!important",
+        ["d-rw"] = "border-color:#343431!important",
+        ["d-bx"] = "background-color:#242422!important",
+        ["d-ad"] = "color:#6fd39a!important;background-color:#11301e!important",
+        ["d-rm"] = "color:#ff8d9b!important;background-color:#3a1519!important",
+        ["d-fd"] = "color:#f5b651!important;background-color:#33240a!important",
+        ["d-lp"] = "color:#a6a6a0!important;background-color:#2c2c2a!important",
+    };
+
+    // 012 FR-004, research R9: every hook written has a rule, every rule's hook is written, and each rule sets the contract's colours only.
+    [Fact]
+    public void HooksAndDarkRulesAgree()
+    {
+        var written = new HashSet<string>();
+        Dictionary<string, string>? rules = null;
+        foreach (var language in new[] { "en", "nl" })
+            foreach (var (_, message) in EmailFixtures(language))
+            {
+                var html = Render(message).Html;
+                foreach (Match m in ClassAttr().Matches(html))
+                    written.UnionWith(m.Groups[1].Value.Split(' ').Where(c => c.StartsWith("d-")));
+                var block = Assert.Single(DarkStyle().Matches(html)).Groups[1].Value;
+                var parsed = Rule().Matches(block).ToDictionary(r => r.Groups[1].Value, r => r.Groups[2].Value);
+                Assert.Equal(block, string.Concat(parsed.Select(r => $".{r.Key}{{{r.Value}}}"))); // nothing but these rules
+                rules ??= parsed;
+                Assert.Equal(rules, parsed);
+            }
+        Assert.Equal(DarkRules.OrderBy(r => r.Key), rules!.OrderBy(r => r.Key));
+        Assert.Equal(DarkRules.Keys.Order(), written.Order());
+    }
+
+    // 012 US2-1, FR-006: an app that drops the dark <style> shows the light email.
+    [Theory]
+    [InlineData("en")]
+    [InlineData("nl")]
+    public void WithoutTheDarkBlockDeviceIsLight(string language)
+    {
+        foreach (var (name, message) in EmailFixtures(language))
+        {
+            var device = DarkStyle().Replace(Render(message).Html, "")
+                .Replace("content=\"light dark\"", "content=\"light\"").Replace(":light dark", ":light");
+            Assert.True(device == Render(message with { Theme = EmailTheme.Light }).Html, $"{name}.{language}");
+        }
+    }
+
+    // 012 FR-007, FR-008, FR-011: the single-version themes; only the HTML part differs between themes.
+    [Theory]
+    [InlineData("en")]
+    [InlineData("nl")]
+    public void SingleVersionThemes(string language)
+    {
+        foreach (var (name, message) in EmailFixtures(language))
+        {
+            var (lightText, light, lightMail) = Render(message with { Theme = EmailTheme.Light });
+            var (darkText, dark, darkMail) = Render(message with { Theme = EmailTheme.Dark });
+            var (deviceText, _, deviceMail) = Render(message);
+
+            Assert.DoesNotContain("prefers-color-scheme", light);
+            Assert.All(InlineColours(light), c => Assert.Contains(c, EmailPalette.Light.Colours));
+            Assert.DoesNotContain("prefers-color-scheme", dark);
+            Assert.All(InlineColours(dark), c => Assert.Contains(c, EmailPalette.Dark.Colours));
+            Assert.Contains($"background-color:{EmailPalette.Dark.Page}", dark);
+            Assert.Contains($"color:{EmailPalette.Dark.Body}", dark);
+            if (dark.Contains("display:inline-block;padding:12px 24px")) Assert.Contains("line-height:20px;color:#ffffff;", dark); // button text stays white
+
+            foreach (var (text, mail) in new[] { (darkText, darkMail), (deviceText, deviceMail) })
+            {
+                Assert.Equal(lightText, text);
+                Assert.Equal(lightMail.Subject, mail.Subject);
+                Assert.Equal(lightMail.From!.ToString(), mail.From!.ToString());
+                Assert.Equal(lightMail.To.ToString(), mail.To.ToString());
+                Assert.Equal(lightMail.Headers["List-Unsubscribe"], mail.Headers["List-Unsubscribe"]);
+                Assert.Equal(lightMail.Headers["List-Unsubscribe-Post"], mail.Headers["List-Unsubscribe-Post"]);
+                Assert.Matches("^<[0-9a-f]{32}@localhost>$", mail.Headers["Message-ID"]);
+                Assert.Equal(lightMail.AlternateViews.Select(v => v.ContentType.MediaType), mail.AlternateViews.Select(v => v.ContentType.MediaType));
+            }
+        }
+    }
 
     // FR-022: each calendar value is at most 200 bytes once encoded, whole characters only; the text part keeps it all.
     [Theory]
@@ -249,10 +375,14 @@ public partial class EmailChannelTests
         Assert.Contains($">{fits}</strong>", html); // a value that fits is untouched
     }
 
-    // SC-007: the worst case stays under 100 KB.
-    [Fact]
-    public void ChangesHtmlStaysUnder100KB()
+    // SC-007, 012 FR-012: the worst case stays under 100 KB in each theme (device is the largest).
+    [Theory]
+    [InlineData("device")]
+    [InlineData("light")]
+    [InlineData("dark")]
+    public void ChangesHtmlStaysUnder100KB(string themeName)
     {
+        var theme = EmailThemes.Parse(themeName);
         var mixed = string.Concat(Enumerable.Repeat("\"&<>'😀漢字", 112));
         JsonObject Range(string day) => new() { ["start"] = $"2026-10-{day}T06:30:00Z", ["end"] = $"2026-10-{day}T08:00:00Z", ["fields"] = new JsonObject { ["rooms"] = new JsonArray(mixed), ["location"] = mixed } };
         ChangeItem Item(int i) => (i % 5) switch
@@ -264,7 +394,7 @@ public partial class EmailChannelTests
             _ => new(View(i, "changed", "description", mixed, mixed, name: mixed, calendarId: i), i % 3 == 0),
         };
         var groups = Enumerable.Range(1, Notifier.Listed).Select(i => Group(i, mixed, Item(i))).ToArray();
-        var html = Render(Changes("nl", Amsterdam, 7, groups)).Html;
+        var html = Render(Changes("nl", Amsterdam, 7, groups) with { Theme = theme }).Html;
         Assert.InRange(Encoding.UTF8.GetByteCount(html), 1, 99_999);
     }
 
@@ -282,9 +412,9 @@ public partial class EmailChannelTests
             Assert.Contains("48 hours", part);
         }
         Assert.Equal(1, Count(html, "mso-padding-alt"));
-        Assert.Contains($"<a href=\"{Public}/n/confirm/TOKEN\" style=\"display:inline-block;padding:12px 24px;line-height:20px;color:{EmailChannel.Card};font-weight:700;text-decoration:none\">{Texts.Get("en", "confirmation.confirm")}</a>", html);
-        Assert.Contains($"<a href=\"{Public}/n/decline/TOKEN\" style=\"color:{EmailChannel.LinkColor};text-decoration:underline\">", html); // a text link, not a button
-        Assert.Contains($"<p style=\"margin:0 0 16px;color:{EmailChannel.Muted}\">", html); // the expiry line
+        Assert.Contains($"<a href=\"{Public}/n/confirm/TOKEN\" style=\"display:inline-block;padding:12px 24px;line-height:20px;color:{EmailPalette.Light.ButtonText};font-weight:700;text-decoration:none\">{Texts.Get("en", "confirmation.confirm")}</a>", html);
+        Assert.Contains($"<a class=\"d-ln\" href=\"{Public}/n/decline/TOKEN\" style=\"color:{EmailPalette.Light.Link};text-decoration:underline\">", html); // a text link, not a button
+        Assert.Contains($"<p class=\"d-mt\" style=\"margin:0 0 16px;color:{EmailPalette.Light.Muted}\">", html); // the expiry line
         Assert.DoesNotContain("max-width:600px;margin:0 auto;padding:16px 4px 0", html); // no footer
         // In a confirmation, the only /n/ URLs are the confirm and decline links.
         Assert.Equal([$"{Public}/n/confirm/TOKEN", $"{Public}/n/decline/TOKEN"], Url().Matches(text).Select(x => x.Value).Distinct());
@@ -372,7 +502,7 @@ public partial class EmailChannelTests
         var url = mail.Headers["List-Unsubscribe"]!.Trim('<', '>');
         var (footer, label) = (Texts.Get(language, "changes.footer"), Texts.Get(language, "page.unsubscribe.title"));
         Assert.Contains($"{footer}\n\n{label}: {url}\n\n", text);
-        Assert.Contains($"{Encoder.Encode(footer)}</p><p style=\"margin:0 0 12px\"><a href=\"{Encoder.Encode(url)}\" style=\"color:{EmailChannel.Muted};text-decoration:underline\">{Encoder.Encode(label)}</a></p>", html);
+        Assert.Contains($"{Encoder.Encode(footer)}</p><p style=\"margin:0 0 12px\"><a class=\"d-mt\" href=\"{Encoder.Encode(url)}\" style=\"color:{EmailPalette.Light.Muted};text-decoration:underline\">{Encoder.Encode(label)}</a></p>", html);
     }
 
     // SC-009, research R9.
@@ -441,7 +571,7 @@ public partial class EmailChannelTests
             Assert.Contains(more, part);
         }
         Assert.Matches($"<td style=\"padding:12px 16px\">{more}</td>", html);
-        Assert.Contains($"bgcolor=\"{EmailChannel.Box}\"", html);
+        Assert.Contains($"bgcolor=\"{EmailPalette.Light.Box}\"", html);
     }
 
     // FR-010, FR-023: the test message.
@@ -463,7 +593,7 @@ public partial class EmailChannelTests
         Assert.Equal([$"{Frontend}/notifications", $"{Public}/n/unsubscribe/UNSUB"], Url().Matches(text).Select(u => u.Value));
         Assert.Matches("<h1[^>]*>" + Regex.Escape(subject) + "</h1>", html);
         Assert.Contains("InThe<span", html); // the wordmark
-        Assert.Contains($"<a href=\"{Frontend}/notifications\" style=\"color:{EmailChannel.LinkColor};text-decoration:underline\">", html);
+        Assert.Contains($"<a class=\"d-ln\" href=\"{Frontend}/notifications\" style=\"color:{EmailPalette.Light.Link};text-decoration:underline\">", html);
         Assert.DoesNotContain("mso-padding-alt", html); // a text link, not a button
         AssertFooterBelowCard(html, Texts.Get(language, "changes.footer"));
     }

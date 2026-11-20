@@ -56,7 +56,7 @@ public partial class AccountEmailTests
                     // One button with the action, then a muted line with the full link as selectable text.
                     Assert.Equal(1, EmailChannelTests.Count(html, "mso-padding-alt"));
                     Assert.Contains($"<a href=\"{link}\" style=\"display:inline-block;padding:12px 24px;line-height:20px;color:#ffffff;font-weight:700;text-decoration:none\">{Texts.Get(language, $"account.{kind}.action")}</a>", html);
-                    Assert.Contains($"{Texts.Get(language, "account.linkFallback")}<br><a href=\"{link}\" style=\"color:#c70b70;text-decoration:underline\">{link}</a>", html);
+                    Assert.Contains($"{Texts.Get(language, "account.linkFallback")}<br><a class=\"d-ln\" href=\"{link}\" style=\"color:#c70b70;text-decoration:underline\">{link}</a>", html);
                 }
                 else
                 {
@@ -193,6 +193,28 @@ public partial class AccountEmailTests
         await d.NotifyAsync(3);
         Assert.Equal(["new@example.nl", "former@example.nl"], Sent(d).Select(x => x.Target));
         Assert.Equal(0, await d.Db.ScalarAsync("SELECT count(*) FROM account_message WHERE id = $1", deleted));
+    }
+
+    // specs/012 FR-010: account emails use the account's email theme, also to a new address; without an account, the default.
+    [Fact]
+    public async Task AccountEmailsUseTheAccountTheme()
+    {
+        await using var d = await DeliveryHost.CreateAsync("email");
+        await QueueAsync(d, "passwordChanged", d.S1.AccountId, d.S1.Email);
+        await QueueAsync(d, "emailChange", d.S1.AccountId, "new@example.nl");
+        var invite = await d.Db.ScalarAsync("""
+            INSERT INTO invite (kind, email, language, max_uses, created_at, expires_at) VALUES ('named', 'guest@example.nl', 'en', 1, $1, $2) RETURNING id
+            """, d.Now, d.Now.AddDays(7));
+        await QueueAsync(d, "invite", null, "guest@example.nl", new { admin = false }, invite);
+        await d.Db.ExecAsync("UPDATE account SET email_theme = 'light' WHERE id = $1", d.S1.AccountId); // after queueing, before sending
+        await d.NotifyAsync(4);
+
+        var sent = Sent(d).ToDictionary(x => x.Target, x => x.Message);
+        Assert.Equal(EmailTheme.Light, sent[d.S1.Email].Theme);
+        Assert.Equal(EmailTheme.Light, sent["new@example.nl"].Theme);
+        Assert.Equal(EmailTheme.Device, sent["guest@example.nl"].Theme);
+        Assert.Contains("<meta name=\"color-scheme\" content=\"light\">", EmailChannelTests.Render(sent["new@example.nl"]).Html);
+        Assert.Contains("<meta name=\"color-scheme\" content=\"light dark\">", EmailChannelTests.Render(sent["guest@example.nl"]).Html);
     }
 
     // FR-033c: a disabled account gets only the admin-requested emails.

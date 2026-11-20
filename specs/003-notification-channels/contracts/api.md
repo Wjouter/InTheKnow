@@ -32,20 +32,21 @@ the end of this file) are the only exception (FR-030).
 ### `GET /api/me/notification-settings`
 
 ```json
-{ "language": "en", "timeZone": null, "effectiveTimeZone": "Europe/Amsterdam" }
+{ "language": "en", "timeZone": null, "effectiveTimeZone": "Europe/Amsterdam", "emailTheme": "device" }
 ```
 
 `timeZone: null` means the operator default applies (`effectiveTimeZone`). Since 004 these are the account's
-`language` (chosen at sign-up) and `time_zone`.
+`language` (chosen at sign-up) and `time_zone`. Since 012 also the account's `emailTheme` (`device`, `light` or
+`dark`); see [specs/012 contracts/email-theme.md](../../012-dark-email/contracts/email-theme.md).
 
 ### `PUT /api/me/notification-settings`
 
-Body: `{ "language"?: "en" | "nl", "timeZone"?: string | null }`. At least one field is required. `null` clears the
-time zone. `200` returns the same body as `GET`. If the request is rejected, the previous values stay.
+Body: `{ "language"?: "en" | "nl", "timeZone"?: string | null, "emailTheme"?: "device" | "light" | "dark" }` (`emailTheme`
+since 012). At least one field is required. `null` clears the time zone; `null` is not a valid `emailTheme`. `200` returns the same body as `GET`. If the request is rejected, the previous values stay.
 
 | Status | `reason` |
 |---|---|
-| `400` | `invalid_language`, `invalid_time_zone` (not an IANA id, research R9), `empty_body` |
+| `400` | `invalid_language`, `invalid_time_zone` (not an IANA id, research R9), `invalid_email_theme` (012), `empty_body` |
 
 ## Subscription notifications (FR-008, FR-019a)
 

@@ -18,6 +18,7 @@ export const reasons = [
 	// 004 sign-up, confirmation, sign-in, reset, email change, invites
 	'invalid_email',
 	'invalid_language',
+	'invalid_email_theme',
 	'password_length',
 	'password_common',
 	'password_is_email',

@@ -51,3 +51,42 @@ describe('preferences save: theme', () => {
 		expect(set.itk_theme.value).toBe('light');
 	});
 });
+
+// The account's email theme (012 research R7): sent to the API, never mixed up with this device's web theme.
+describe('preferences save: email theme', () => {
+	it('sends emailTheme with language and time zone', async () => {
+		await save({ emailTheme: 'dark' });
+		expect(api).toHaveBeenCalledWith(expect.anything(), 'PUT', '/api/me/notification-settings', {
+			language: 'en',
+			timeZone: null,
+			emailTheme: 'dark'
+		});
+	});
+
+	it('leaves the itk_theme cookie alone when only the email theme changes', async () => {
+		const { set, deleted, event } = await save({ emailTheme: 'light' }, { itk_theme: 'dark' });
+		expect(set.itk_theme).toBeUndefined();
+		expect(deleted.itk_theme).toBeUndefined();
+		expect(event.locals.theme).toBeNull();
+	});
+
+	it('keeps the two themes apart when both are sent', async () => {
+		const { set } = await save({ theme: 'light', emailTheme: 'dark' });
+		expect(set.itk_theme.value).toBe('light');
+		const body = api.mock.calls.find((c) => c[2] === '/api/me/notification-settings')![3];
+		expect(body).toEqual({ language: 'en', timeZone: null, emailTheme: 'dark' });
+	});
+
+	it('shows invalid_email_theme as the form error and keeps the choice', async () => {
+		api.mockImplementation(async (_e, _m, path) =>
+			path === '/api/me/notification-settings'
+				? { ok: false, status: 400, reason: 'invalid_email_theme', extra: {} }
+				: { ok: true, status: 204, data: undefined }
+		);
+		const event = fakeEvent({ url: '/settings/preferences?/save', form: { ...form, emailTheme: 'blue' } }).event;
+		const result = (await actions.save(event as never)) as { status: number; data: { reason: string; values: Record<string, string> } };
+		expect(result.status).toBe(400);
+		expect(result.data.reason).toBe('invalid_email_theme');
+		expect(result.data.values.emailTheme).toBe('blue');
+	});
+});

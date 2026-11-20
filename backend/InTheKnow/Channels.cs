@@ -18,7 +18,8 @@ sealed record ChannelResult(ChannelRow? Channel, string? Error);
 
 sealed record SubscriptionNotifications(bool Notify, string? Label, string Name);
 
-sealed record NotificationSettings(string Language, string? TimeZone, string EffectiveTimeZone);
+// EmailTheme: "device", "light" or "dark" (specs/012 contracts/email-theme.md §1).
+sealed record NotificationSettings(string Language, string? TimeZone, string EffectiveTimeZone, string EmailTheme);
 
 enum PageOutcome { Done, AlreadyDone, Expired, Declined, Unavailable, NotFound }
 
@@ -321,22 +322,24 @@ sealed partial class Channels(NpgsqlDataSource db, IEnumerable<IChannelType> typ
         return (await GetSubscriptionAsync(subscriber, calendarId, ct), null);
     }
 
-    // The account's language and time zone (004 research R1); no time zone means the operator default (FR-018a).
+    // The account's language, time zone and email theme (004 research R1, 012); no time zone means the operator default (FR-018a).
     public async Task<NotificationSettings> GetSettingsAsync(long subscriber, CancellationToken ct)
     {
-        await using var cmd = db.CreateCommand("SELECT language, time_zone FROM account WHERE id = $1");
+        await using var cmd = db.CreateCommand("SELECT language, time_zone, email_theme FROM account WHERE id = $1");
         cmd.Parameters.Add(new() { Value = subscriber });
         await using var r = await cmd.ExecuteReaderAsync(ct);
         await r.ReadAsync(ct);
-        var (language, zone) = (r.GetString(0), r.IsDBNull(1) ? null : r.GetString(1));
-        return new(language, zone, zone ?? settings.DefaultTimeZone.Id);
+        var (language, zone, theme) = (r.GetString(0), r.IsDBNull(1) ? null : r.GetString(1), r.IsDBNull(2) ? null : r.GetString(2));
+        return new(language, zone, zone ?? settings.DefaultTimeZone.Id, theme is "light" or "dark" ? theme : "device");
     }
 
-    // Body { language?, timeZone? }; a null time zone clears it. A rejected request keeps the previous values.
+    // Body { language?, timeZone?, emailTheme? }; a null time zone clears it, a null email theme is refused. A rejected request keeps the previous values.
     public async Task<(NotificationSettings? Value, string? Error)> SetSettingsAsync(long subscriber, JsonObject body, CancellationToken ct)
     {
-        var (hasLanguage, hasZone) = (body.ContainsKey("language"), body.ContainsKey("timeZone"));
-        if (!hasLanguage && !hasZone) return (null, "empty_body");
+        var (hasLanguage, hasZone, hasTheme) = (body.ContainsKey("language"), body.ContainsKey("timeZone"), body.ContainsKey("emailTheme"));
+        if (!hasLanguage && !hasZone && !hasTheme) return (null, "empty_body");
+        var theme = hasTheme ? FilterRules.Text(body["emailTheme"]) : null;
+        if (hasTheme && theme is not ("device" or "light" or "dark")) return (null, "invalid_email_theme");
         var language = hasLanguage ? FilterRules.Text(body["language"]) : null;
         if (hasLanguage && language is not ("en" or "nl")) return (null, "invalid_language");
         string? zone = null;
@@ -346,12 +349,14 @@ sealed partial class Channels(NpgsqlDataSource db, IEnumerable<IChannelType> typ
             zone = z.Id;
         }
         await using var cmd = db.CreateCommand("""
-            UPDATE account SET language = coalesce($2, language), time_zone = CASE WHEN $4 THEN $3 ELSE time_zone END WHERE id = $1
+            UPDATE account SET language = coalesce($2, language), time_zone = CASE WHEN $4 THEN $3 ELSE time_zone END,
+                email_theme = coalesce($5, email_theme) WHERE id = $1
             """);
         cmd.Parameters.Add(new() { Value = subscriber });
         cmd.Parameters.Add(new() { Value = (object?)language ?? DBNull.Value, NpgsqlDbType = NpgsqlDbType.Text });
         cmd.Parameters.Add(new() { Value = (object?)zone ?? DBNull.Value, NpgsqlDbType = NpgsqlDbType.Text });
         cmd.Parameters.Add(new() { Value = hasZone });
+        cmd.Parameters.Add(new() { Value = (object?)theme ?? DBNull.Value, NpgsqlDbType = NpgsqlDbType.Text });
         await cmd.ExecuteNonQueryAsync(ct);
         return (await GetSettingsAsync(subscriber, ct), null);
     }
