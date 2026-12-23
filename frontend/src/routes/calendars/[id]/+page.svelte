@@ -1,9 +1,9 @@
 <script lang="ts">
-	import CalendarStatus from '$lib/components/CalendarStatus.svelte';
-	import ConfirmAction from '$lib/components/ConfirmAction.svelte';
-	import { submitter } from '$lib/enhance.svelte';
-	import { dicts } from '$lib/i18n';
-	import { refusal } from '$lib/refusal';
+	import CalendarStatus from '#lib/components/CalendarStatus.svelte';
+	import ConfirmAction from '#lib/components/ConfirmAction.svelte';
+	import { submitter } from '#lib/enhance.svelte.ts';
+	import { dicts } from '#lib/i18n/index.ts';
+	import { refusal } from '#lib/refusal.ts';
 
 	let { data, form } = $props();
 	const t = $derived(dicts[data.lang]);

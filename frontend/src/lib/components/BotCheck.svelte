@@ -42,7 +42,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
-	import { dicts } from '$lib/i18n';
+	import { dicts } from '#lib/i18n/index.ts';
 
 	let { provider, siteKey }: { provider: 'turnstile' | 'recaptcha'; siteKey: string } = $props();
 	const t = $derived(dicts[page.data.lang]);

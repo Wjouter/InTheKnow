@@ -3,8 +3,8 @@
 	import Moon from '@lucide/svelte/icons/moon';
 	import Sun from '@lucide/svelte/icons/sun';
 	import { page } from '$app/state';
-	import { dicts } from '$lib/i18n';
-	import { setTheme } from '$lib/theme';
+	import { dicts } from '#lib/i18n/index.ts';
+	import { setTheme } from '#lib/theme.ts';
 	import { navItems } from './nav';
 
 	const t = $derived(dicts[page.data.lang]);

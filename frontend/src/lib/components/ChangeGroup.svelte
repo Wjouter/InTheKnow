@@ -7,8 +7,8 @@
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import { page } from '$app/state';
 	import Badge from './Badge.svelte';
-	import { dicts } from '$lib/i18n';
-	import type { ChangeGroup } from '$lib/server/changes';
+	import { dicts } from '#lib/i18n/index.ts';
+	import type { ChangeGroup } from '#lib/server/changes.ts';
 
 	// The design's ChangeNotice, for a group of changes to one event (research R11, R18). A link to the event's history
 	// (010 FR-004); the corner shows when the change was found (FR-001). No unread dot.

@@ -1,6 +1,6 @@
 import { isHttpError, isRedirect, type RequestEvent } from '@sveltejs/kit';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fakeEvent, jsonResponse } from '$lib/server/fake';
+import { fakeEvent, jsonResponse } from '#lib/server/fake.ts';
 import { load } from './+page.server';
 
 // 010 contracts/pages.md § Addresses: the id and `all` rules, and one "not found" for every cause (FR-016).
@@ -49,7 +49,7 @@ describe('/changes/[id] load', () => {
 		fetchMock.mockResolvedValue(jsonResponse(404, { status: 404, reason: 'not_found' }));
 		const thrown = await run('7').catch((e) => e);
 		expect(isHttpError(thrown) && thrown.status).toBe(404);
-		expect(thrown.body).toEqual({ kind: 'notFound', message: (await run('8').catch((e) => e)).body.message });
+		expect(thrown.body).toEqual({ status: 404, kind: 'notFound', message: (await run('8').catch((e) => e)).body.message });
 	});
 
 	it('sends an expired session to sign-in with this address as next', async () => {

@@ -1,6 +1,6 @@
-import { env } from '$env/dynamic/private';
+import { API_URL } from '$app/env/private';
 import { error, redirect, type RequestEvent } from '@sveltejs/kit';
-import { returnPath } from '$lib/next';
+import { returnPath } from '#lib/next.ts';
 
 // The only module that talks to the API (research R2, R7). Server-only, so the token and API address never reach the
 // browser (FR-003).
@@ -36,7 +36,7 @@ export async function api<T = unknown>(
 
 	let res: Response;
 	try {
-		res = await fetch(`${env.API_URL || 'http://localhost:5000'}${path}`, {
+		res = await fetch(`${API_URL || 'http://localhost:5000'}${path}`, {
 			method,
 			headers,
 			body: body === undefined ? undefined : JSON.stringify(body),
@@ -84,16 +84,15 @@ export function must<T>(
 ): T {
 	if (r.ok) return r.data;
 	const t = event.locals.t;
-	if (r.status === 403 && r.reason === 'two_factor_required') error(403, { kind: 'locked', message: t.errors.lockedTitle });
-	if (r.status === 403 && r.reason === 'admin_required') error(403, { kind: 'notAllowed', message: t.errors.notAllowedTitle });
+	if (r.status === 403 && r.reason === 'two_factor_required') error(403, t.errors.lockedTitle, { kind: 'locked' });
+	if (r.status === 403 && r.reason === 'admin_required') error(403, t.errors.notAllowedTitle, { kind: 'notAllowed' });
 	if (r.status === 404) {
 		const kind = opts.notFound ?? 'notFound';
-		error(404, kind === 'notInAccount'
-			? { kind, message: t.errors.notInAccountTitle, email: event.locals.me?.email }
-			: { kind, message: t.errors.notFoundTitle });
+		if (kind === 'notInAccount') error(404, t.errors.notInAccountTitle, { kind, email: event.locals.me?.email });
+		error(404, t.errors.notFoundTitle, { kind });
 	}
-	if (r.reason === 'unavailable') error(503, { kind: 'unavailable', message: t.errors.unavailableTitle });
-	error(r.status, { message: t.errors.generic });
+	if (r.reason === 'unavailable') error(503, t.errors.unavailableTitle, { kind: 'unavailable' });
+	error(r.status, t.errors.generic);
 }
 
 /**
@@ -102,7 +101,7 @@ export function must<T>(
  */
 export function signedIn(event: RequestEvent): Me {
 	if (event.locals.me) return event.locals.me;
-	error(503, { kind: 'unavailable', message: event.locals.t.errors.unavailableTitle });
+	error(503, event.locals.t.errors.unavailableTitle, { kind: 'unavailable' });
 }
 
 const cookie = { httpOnly: true, secure: true, sameSite: 'lax' } as const;

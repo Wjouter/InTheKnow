@@ -1,7 +1,7 @@
-import { api, must } from '$lib/server/api';
-import { after, itemAction } from '$lib/server/admin';
-import { checkFailureMessage } from '$lib/codes';
-import { formatter } from '$lib/server/format';
+import { api, must } from '#lib/server/api.ts';
+import { after, itemAction } from '#lib/server/admin.ts';
+import { checkFailureMessage } from '#lib/codes.ts';
+import { formatter } from '#lib/server/format.ts';
 
 export type AdminCalendar = {
 	calendarId: number;

@@ -1,5 +1,5 @@
 // The history view of one lesson (010): the shapes the server builds and the pure view rules the components run, so the
-// filter toggle needs no request (research R7). Client-safe: nothing here may import from $lib/server.
+// filter toggle needs no request (research R7). Client-safe: nothing here may import from #lib/server.
 
 export type Outcome = 'normal' | 'lowPriority' | 'hidden';
 /** When something was found: `text` is relative under 24 hours (`relative`), `exact` always has the year. */

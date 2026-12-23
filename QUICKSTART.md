@@ -76,6 +76,22 @@ pages stay locked until that account turns on two-step verification (Settings â†
 Other people can sign up only if an admin allows it (open sign-up, allowed domains or invites), so this is the way in
 on a fresh database.
 
+## Try the whole app in containers
+
+To click through the app without the .NET SDK or Node, let Compose build and start the API and the frontend too:
+
+```bash
+docker compose --profile app up -d --build
+```
+
+- The app: http://localhost:3000. Its emails: http://localhost:8025.
+- Make yourself an admin, then open the invite in Mailpit:
+  `docker compose --profile app exec api dotnet InTheKnow.dll make-admin you@example.nl`
+- It runs the code of your checkout. Run the command again after a change or after switching branches.
+- It uses the same database as local development, and the API updates that database's schema at startup.
+- Unsubscribe links in emails don't work here, because the API isn't reachable from outside the containers.
+- Stop it, and keep the data: `docker compose --profile app stop`.
+
 ## Run the checks
 
 The backend tests create and drop their own databases on the compose PostgreSQL:

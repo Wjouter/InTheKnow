@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import Badge from './Badge.svelte';
-	import { dicts } from '$lib/i18n';
-	import type { CalendarView } from '$lib/server/changes';
+	import { dicts } from '#lib/i18n/index.ts';
+	import type { CalendarView } from '#lib/server/changes.ts';
 
 	// A calendar's check status (US2-4). With `href`, the name links to the calendar's page.
 	let { calendar, href }: { calendar: CalendarView; href?: string } = $props();

@@ -1,5 +1,5 @@
-import { api, clearSession, must } from '$lib/server/api';
-import { raw, refuse } from '$lib/server/actions';
+import { api, clearSession, must } from '#lib/server/api.ts';
+import { raw, refuse } from '#lib/server/actions.ts';
 
 // 009: a dead link says so before a password is typed. After a submit the action's result decides the page, and a re-check
 // would find the token just used (or fail on a rate limit) and hide "done"; reset links are always a full page load.

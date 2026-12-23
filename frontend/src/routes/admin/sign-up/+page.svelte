@@ -1,15 +1,15 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { beforeNavigate } from '$app/navigation';
-	import Badge from '$lib/components/Badge.svelte';
-	import Button from '$lib/components/Button.svelte';
-	import ConfirmAction from '$lib/components/ConfirmAction.svelte';
-	import Field from '$lib/components/Field.svelte';
-	import Switch from '$lib/components/Switch.svelte';
-	import Toast from '$lib/components/Toast.svelte';
-	import { submitter } from '$lib/enhance.svelte';
-	import { dicts } from '$lib/i18n';
-	import { refusal } from '$lib/refusal';
+	import Badge from '#lib/components/Badge.svelte';
+	import Button from '#lib/components/Button.svelte';
+	import ConfirmAction from '#lib/components/ConfirmAction.svelte';
+	import Field from '#lib/components/Field.svelte';
+	import Switch from '#lib/components/Switch.svelte';
+	import Toast from '#lib/components/Toast.svelte';
+	import { submitter } from '#lib/enhance.svelte.ts';
+	import { dicts } from '#lib/i18n/index.ts';
+	import { refusal } from '#lib/refusal.ts';
 
 	let { data, form } = $props();
 	const t = $derived(dicts[data.lang]);

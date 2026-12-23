@@ -3,7 +3,7 @@
 	import { beforeNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import Button from './Button.svelte';
-	import { dicts } from '$lib/i18n';
+	import { dicts } from '#lib/i18n/index.ts';
 
 	// Recovery codes, shown once (US6-2, spec edge case "Recovery codes not saved"): copy, download, and a warning
 	// before leaving the page while they are shown.

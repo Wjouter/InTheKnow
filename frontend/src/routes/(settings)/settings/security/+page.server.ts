@@ -1,7 +1,7 @@
 import { redirect } from '@sveltejs/kit';
-import { api, clearSession, must, signedIn } from '$lib/server/api';
-import { field, raw, reauthenticate, refuse } from '$lib/server/actions';
-import { formatter } from '$lib/server/format';
+import { api, clearSession, must, signedIn } from '#lib/server/api.ts';
+import { field, raw, reauthenticate, refuse } from '#lib/server/actions.ts';
+import { formatter } from '#lib/server/format.ts';
 
 export type Session = { id: number; device: string; createdAt: string; lastUsedAt: string; current: boolean };
 export type Method = { id: number; type: string; createdAt: string; lastUsedAt: string | null };

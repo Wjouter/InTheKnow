@@ -1,6 +1,6 @@
 import { redirect } from '@sveltejs/kit';
-import { safeNext } from '$lib/next';
-import { field } from '$lib/server/actions';
+import { safeNext } from '#lib/next.ts';
+import { field } from '#lib/server/actions.ts';
 
 // The visitor's language switch (US9-1). Signed-in users change it on Preferences instead.
 export const load = () => redirect(303, '/');

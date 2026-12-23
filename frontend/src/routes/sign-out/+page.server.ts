@@ -1,5 +1,5 @@
 import { redirect } from '@sveltejs/kit';
-import { api, clearPending, clearSession } from '$lib/server/api';
+import { api, clearPending, clearSession } from '#lib/server/api.ts';
 
 export const load = () => redirect(303, '/');
 

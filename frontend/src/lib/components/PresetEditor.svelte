@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import { page } from '$app/state';
 	import Button from './Button.svelte';
 	import ConfirmAction from './ConfirmAction.svelte';
@@ -8,9 +8,9 @@
 	import Field from './Field.svelte';
 	import RuleEditor from './RuleEditor.svelte';
 	import Toast from './Toast.svelte';
-	import { submitter } from '$lib/enhance.svelte';
-	import { dicts } from '$lib/i18n';
-	import { refusal } from '$lib/refusal';
+	import { submitter } from '#lib/enhance.svelte.ts';
+	import { dicts } from '#lib/i18n/index.ts';
+	import { refusal } from '#lib/refusal.ts';
 
 	type Preset = {
 		name: string;

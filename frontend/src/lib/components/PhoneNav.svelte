@@ -4,7 +4,7 @@
 	import Settings from '@lucide/svelte/icons/settings';
 	import Shield from '@lucide/svelte/icons/shield';
 	import { page } from '$app/state';
-	import { dicts } from '$lib/i18n';
+	import { dicts } from '#lib/i18n/index.ts';
 	import { navItems } from './nav';
 
 	const icons = { changes: Bell, calendars: Calendar, settings: Settings, admin: Shield };

@@ -1,7 +1,7 @@
-import { api, must } from '$lib/server/api';
-import { field, formValues, refuse } from '$lib/server/actions';
-import { itemAction } from '$lib/server/admin';
-import { formatter } from '$lib/server/format';
+import { api, must } from '#lib/server/api.ts';
+import { field, formValues, refuse } from '#lib/server/actions.ts';
+import { itemAction } from '#lib/server/admin.ts';
+import { formatter } from '#lib/server/format.ts';
 
 export type Settings = { open: boolean; allowedDomains: string[] };
 export type Invite = {

@@ -1,6 +1,6 @@
 import { redirect } from '@sveltejs/kit';
-import { api } from '$lib/server/api';
-import { botCheckValue, field, loadBotCheck, raw, refuse } from '$lib/server/actions';
+import { api } from '#lib/server/api.ts';
+import { botCheckValue, field, loadBotCheck, raw, refuse } from '#lib/server/actions.ts';
 
 const inviteCookie = { httpOnly: true, secure: true, sameSite: 'lax', path: '/account/sign-up', maxAge: 3600 } as const;
 

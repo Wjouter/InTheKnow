@@ -4,7 +4,7 @@
 	import { page } from '$app/state';
 	import Eye from '@lucide/svelte/icons/eye';
 	import EyeOff from '@lucide/svelte/icons/eye-off';
-	import { dicts } from '$lib/i18n';
+	import { dicts } from '#lib/i18n/index.ts';
 
 	// A labelled input, or a custom control through `children` (which receives the ids to wire up).
 	type Props = Omit<HTMLInputAttributes, 'children'> & {

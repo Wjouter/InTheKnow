@@ -8,5 +8,5 @@ export function calendarId(event: RequestEvent): number {
 }
 
 export function notInAccount(event: RequestEvent): never {
-	error(404, { kind: 'notInAccount', message: event.locals.t.errors.notInAccountTitle, email: event.locals.me?.email });
+	error(404, event.locals.t.errors.notInAccountTitle, { kind: 'notInAccount', email: event.locals.me?.email });
 }

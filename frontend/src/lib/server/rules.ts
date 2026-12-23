@@ -1,4 +1,4 @@
-import type { Dict } from '$lib/i18n';
+import type { Dict } from '#lib/i18n/index.ts';
 
 // Rules in words, and the rule editor's server side (research R14, 002 contracts/rules.md).
 

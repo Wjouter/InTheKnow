@@ -1,6 +1,6 @@
-import { api, must } from '$lib/server/api';
-import { addLink } from '$lib/server/actions';
-import { loadFeed, type Calendar } from '$lib/server/changes';
+import { api, must } from '#lib/server/api.ts';
+import { addLink } from '#lib/server/actions.ts';
+import { loadFeed, type Calendar } from '#lib/server/changes.ts';
 
 // A visitor gets the intro. A signed-in user gets the home page they chose (FR-046), or the empty state.
 export const load = async (event) => {

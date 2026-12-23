@@ -17,5 +17,41 @@ services:
       - "1025:1025"
       - "8025:8025"
 
+  # The whole app in containers, to try it out without the .NET SDK or Node: docker compose --profile app up -d --build
+  # (QUICKSTART.md). Without the profile only db and mailpit start. For production see deploy/compose.yaml.
+  api:
+    profiles: [app]
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    # Shares Mailpit's network, because plain SMTP is allowed to localhost only. Others reach it as mailpit:8080.
+    network_mode: "service:mailpit"
+    environment:
+      ASPNETCORE_HTTP_PORTS: "8080"
+      ConnectionStrings__Default: Host=db;Username=intheknow;Password=intheknow;Database=intheknow
+      InTheKnow__Notifications__Email__Host: localhost
+      InTheKnow__Notifications__Email__Port: "1025"
+      InTheKnow__Notifications__Email__StartTls: "false"
+      InTheKnow__Notifications__Email__FromAddress: intheknow@localhost
+      InTheKnow__Notifications__PublicBaseUrl: http://localhost:3000
+      InTheKnow__Notifications__FrontendBaseUrl: http://localhost:3000
+    depends_on: [db, mailpit]
+    # Stops when the database isn't ready yet; the next start works.
+    restart: on-failure
+
+  web:
+    profiles: [app]
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    environment:
+      ORIGIN: http://localhost:3000
+      API_URL: http://mailpit:8080
+      HOST: 0.0.0.0
+      PORT: "3000"
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on: [api]
+
 volumes:
   db:

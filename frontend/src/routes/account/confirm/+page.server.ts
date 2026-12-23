@@ -1,5 +1,5 @@
-import { api } from '$lib/server/api';
-import { raw, refuse } from '$lib/server/actions';
+import { api } from '#lib/server/api.ts';
+import { raw, refuse } from '#lib/server/actions.ts';
 
 // Opening the link changes nothing: only the button does (SC-004).
 export const load = ({ url }) => ({ hasToken: Boolean(url.searchParams.get('token')) });

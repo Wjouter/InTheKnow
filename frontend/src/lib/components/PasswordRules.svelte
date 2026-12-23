@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { dicts } from '$lib/i18n';
+	import { dicts } from '#lib/i18n/index.ts';
 
 	// The password rules, shown before submitting (FR-017). The broken rule is marked after a refusal (US1-3).
 	let { id, reason }: { id: string; reason?: string } = $props();

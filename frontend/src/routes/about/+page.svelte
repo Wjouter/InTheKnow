@@ -1,6 +1,6 @@
 <script lang="ts">
-	import PageIntro from '$lib/components/PageIntro.svelte';
-	import { dicts } from '$lib/i18n';
+	import PageIntro from '#lib/components/PageIntro.svelte';
+	import { dicts } from '#lib/i18n/index.ts';
 
 	let { data } = $props();
 	const t = $derived(dicts[data.lang].about);

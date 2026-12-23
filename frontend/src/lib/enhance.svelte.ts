@@ -1,4 +1,4 @@
-import type { ActionResult, SubmitFunction } from '@sveltejs/kit';
+import type { ActionResult, SubmitFunction } from '$app/forms';
 import { tick } from 'svelte';
 import { goto } from '$app/navigation';
 
@@ -33,7 +33,7 @@ export function submitter(opts: { onResult?: (r: ActionResult) => void; notice?:
 				stepUpOpen = true;
 			} else if (result.type === 'redirect' && opts.notice && new URL(result.location, location.href).pathname === opts.notice.at) {
 				// The same navigation as update() does, with a notice for the page it lands on (root layout).
-				await goto(result.location, { invalidateAll: true, state: { notice: opts.notice.text() } });
+				await goto(result.location, { refreshAll: true, state: { notice: opts.notice.text() } });
 			} else {
 				await update();
 			}

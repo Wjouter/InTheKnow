@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dicts } from '$lib/i18n';
+import { dicts } from '#lib/i18n/index.ts';
 import { editorRules, inactiveReason, parseRules, ruleSentence, type Rule } from './rules';
 
 // Every outcome and condition of 002 contracts/rules.md.

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import Badge from '$lib/components/Badge.svelte';
-	import { dicts } from '$lib/i18n';
+	import Badge from '#lib/components/Badge.svelte';
+	import { dicts } from '#lib/i18n/index.ts';
 
 	let { data } = $props();
 	const t = $derived(dicts[data.lang]);
