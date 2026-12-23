@@ -43,8 +43,8 @@ US3 is separate.
 
 **Goal**: 0 blocked resources. **Independent Test**: the check of T011.
 
-- [ ] T011 [US3] In `frontend/e2e/contrast.spec.ts`, expect no message about the content security policy on any page, and see it fail (research R4)
-- [ ] T012 [US3] In `frontend/vite.config.ts`, do not inline font files (research R3), and see T011 pass
+- [X] T011 [US3] In `frontend/e2e/contrast.spec.ts`, expect no message about the content security policy on any page, and see it fail (research R4)
+- [X] T012 [US3] In `frontend/vite.config.ts`, do not inline font files (research R3), and see T011 pass
 
 ## Phase 4: Polish
 
