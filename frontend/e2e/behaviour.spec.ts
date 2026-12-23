@@ -386,7 +386,7 @@ test.describe('rule editor (015 US1-5)', () => {
 	});
 });
 
-test.describe('fields after a save (016)', () => {
+test.describe('fields after a save (017)', () => {
 	const form = (page: Page, action: string) => page.locator(`main form[action="?/${action}"]`);
 	/** What a form shows: the value of each field, and whether a box or radio is on. */
 	const fields = (page: Page, action: string) =>

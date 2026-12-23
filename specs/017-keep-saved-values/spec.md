@@ -99,4 +99,4 @@ fill in both again or reload. Nothing wrong is stored.
 
 - Found and measured on 2026-12-23. With the real API, a second save of a calendar's notifications stored them as off. With
   the fix they stay on.
-- The defect was already there on SvelteKit 2, so released versions have it too.
+- The defect was already there on SvelteKit 2. The released version 0.2.0 has the same code for these forms.

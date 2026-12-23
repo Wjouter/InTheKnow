@@ -1,11 +1,11 @@
 ---
 
-description: "Task list for 016 fields keep their value after a save"
+description: "Task list for 017 fields keep their value after a save"
 ---
 
 # Tasks: Fields keep their value after a save
 
-**Input**: spec.md and plan.md in `/specs/016-keep-saved-values/`
+**Input**: spec.md and plan.md in `/specs/017-keep-saved-values/`
 
 ## Phase 1: User Story 1 - What I saved stays on screen (Priority: P1) 🎯 MVP
 

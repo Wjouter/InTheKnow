@@ -17,7 +17,7 @@ export function isStepUp(result: ActionResult): boolean {
  * The shared callback for `enhance`: `pending` while a submission is in flight (FR-044). On a step-up refusal it keeps
  * the form as it is and opens the step-up dialog; `resubmit()` then sends the same form again (FR-020). With `notice`,
  * a redirect to `notice.at` shows that notice there (not, say, a redirect to sign-in after the session ended).
- * A form that edits stored values needs `reset: false`: a reset would empty its fields after a save (016).
+ * A form that edits stored values needs `reset: false`: a reset would empty its fields after a save (017).
  */
 export function submitter(opts: { reset?: false; onResult?: (r: ActionResult) => void; notice?: { at: string; text: () => string } } = {}) {
 	let pending = $state(false);

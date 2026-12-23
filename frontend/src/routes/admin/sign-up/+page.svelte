@@ -17,7 +17,7 @@
 	const w = $derived(t.admin.signUp);
 	const s = submitter();
 	const settingsForm = submitter({ reset: false });
-	// After an invite its fields are drawn again, so they start with their first values and not empty (016).
+	// After an invite its fields are drawn again, so they start with their first values and not empty (017).
 	let invitesMade = $state(0);
 	const inviteForm = submitter({
 		reset: false,
