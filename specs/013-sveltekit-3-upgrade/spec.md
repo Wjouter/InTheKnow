@@ -15,6 +15,14 @@ errors, logs and forms), [006-docker-deployment](../006-docker-deployment/spec.m
 rollback), [010-event-change-history](../010-event-change-history/spec.md) (the history card) and
 [011-dark-mode](../011-dark-mode/spec.md) (themes and the browser tests).
 
+## Clarifications
+
+### Session 2026-12-23
+
+- Found during planning: two things that User Story 1 describes do not work today. Pressing a change whose history can
+  no longer be loaded does nothing, and an open history card closes when the theme is changed in another tab. The
+  upgrade fixes both. They are improvements, not differences to avoid, and FR-001 and FR-007 name them as exceptions.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The app works as it did before (Priority: P1)
@@ -28,7 +36,8 @@ most affected by it (the history card, asking for the password again, and messag
 browser test today, so a defect there could reach students unseen.
 
 **Independent Test**: write browser checks for the scenarios below, run them against the version before the
-upgrade, then run the same checks against the upgraded version. Both runs pass.
+upgrade, then run the same checks against the upgraded version. Both runs pass, apart from
+the two known defects that the upgrade fixes (FR-007).
 
 **Acceptance Scenarios**:
 
@@ -38,7 +47,7 @@ upgrade, then run the same checks against the upgraded version. Both runs pass.
 2. **Given** an open history card or history page, **When** the student switches "show all changes", **Then** the list
    changes at once, the address keeps the choice, and Back needs one press, not two.
 3. **Given** the history of a change that cannot be loaded, **When** the student opens it from the feed, **Then** they
-   see the matching error page, not an empty card or a press that does nothing.
+   see the matching error page, not an empty card or a press that does nothing (which is what happens today).
 4. **Given** an action that needs a recent confirmation of identity, **When** the user submits it, **Then** they are
    asked for their password (and code when 2FA is on) and the original action then completes with what they had filled
    in. A wrong password keeps the question open with a message.
@@ -117,7 +126,7 @@ standard commands, and look at the open Dependabot pull requests afterwards.
 - **A form was filled in before the release and submitted after it**: it is handled normally, or the user sees a
   normal error page. It is not silently lost.
 - **The theme changes in another tab while the history card is open**: the theme follows, as in 011, and the card
-  stays usable.
+  stays open and usable. Today the card closes.
 - **A link to the page the user is already on**: SvelteKit 3 refreshes the page's data where the old version did
   nothing. This one difference is accepted.
 - **A destination that is not a page of the app**: a "return to" address taken from a link still only leads to pages
@@ -132,7 +141,7 @@ standard commands, and look at the open Dependabot pull requests afterwards.
 **Behaviour that stays the same**
 
 - **FR-001**: Every page address, form, text, message and screen MUST be the same as before the upgrade, except for
-  the one accepted difference named under Edge Cases.
+  the link-to-the-current-page difference named under Edge Cases and the two fixed defects named in FR-007.
 - **FR-002**: Existing sessions and the stored language and theme choices MUST stay valid across the upgrade and
   across a rollback.
 - **FR-003**: Everything that works without JavaScript today MUST keep working without it.
@@ -147,7 +156,9 @@ standard commands, and look at the open Dependabot pull requests afterwards.
   confirmation of identity, messages shown after a redirect, the warning before leaving one-time codes, and the error
   pages.
 - **FR-007**: The checks of FR-006 MUST pass on the version before the upgrade before they are used to judge the
-  upgraded version. The same checks, unchanged, MUST pass on the upgraded version.
+  upgraded version. The same checks, unchanged, MUST pass on the upgraded version. The exceptions are the checks for
+  the two defects of today (the error page for a history that cannot be loaded, and the card that closes when another
+  tab changes the theme): they MUST be seen to fail before the upgrade and pass after it.
 - **FR-008**: The built server MUST be started and MUST answer real requests as part of the checks, because a build
   can succeed while the server fails.
 
@@ -188,7 +199,7 @@ standard commands, and look at the open Dependabot pull requests afterwards.
 
 - **SC-001**: All browser and unit checks that exist today (186 and 241) still pass, and none is removed or skipped.
 - **SC-002**: Each of the six areas in FR-006 has at least one automated check that passes on both the old and the
-  new version.
+  new version, and the 2 checks for the known defects pass on the new version.
 - **SC-003**: The operator changes 0 settings to upgrade and 0 to roll back.
 - **SC-004**: 0 signed-in users have to sign in again because of the release.
 - **SC-005**: Opening each kind of expected refusal once adds 0 error lines that the old version did not add, and 0
@@ -212,5 +223,5 @@ standard commands, and look at the open Dependabot pull requests afterwards.
   Vite 8.3.5. Updates within the current major versions fix some of them. Four SvelteKit ones are only fixed in version 3.
   The app does not appear to use the features those four concern, so this work is not urgent because of them.
 - Dependabot pull request 36 (Vite) may be merged before this work or be replaced by it. Either order works.
-- Number 012 belongs to the dark email spec on its own branch. That spec changes emails only, so the two can be built
-  in either order.
+- Number 012 belongs to the dark email spec on its own branch. It also adds a setting to the Preferences page. The
+  two can be built in either order; the second one adapts a few files of the web interface.
