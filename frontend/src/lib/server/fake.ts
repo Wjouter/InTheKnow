@@ -1,5 +1,5 @@
 import type { RequestEvent } from '@sveltejs/kit';
-import { dicts } from '$lib/i18n';
+import { dicts } from '#lib/i18n/index.ts';
 
 // A RequestEvent for unit tests: records the cookies that were set and deleted.
 export function fakeEvent(o: {

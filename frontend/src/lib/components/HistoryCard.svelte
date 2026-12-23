@@ -3,8 +3,8 @@
 	import X from '@lucide/svelte/icons/x';
 	import { page } from '$app/state';
 	import History from './History.svelte';
-	import { dicts } from '$lib/i18n';
-	import { historyHref } from '$lib/history';
+	import { dicts } from '#lib/i18n/index.ts';
+	import { historyHref } from '#lib/history.ts';
 
 	// The history as a card over the feed (010 research R8). It is open exactly while page.state.history is set: every
 	// way to close it steps back, and Back clears the state, which unmounts it. Not Dialog.svelte: that one owns `open`.

@@ -1,4 +1,4 @@
-import type { Lang } from '$lib/i18n';
+import type { Lang } from '#lib/i18n/index.ts';
 
 const locales: Record<Lang, string> = { en: 'en-GB', nl: 'nl-NL' };
 

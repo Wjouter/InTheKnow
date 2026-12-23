@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { formValues, refuse } from './actions';
 import { fakeEvent } from './fake';
-import { dicts } from '$lib/i18n';
+import { dicts } from '#lib/i18n/index.ts';
 
 const failure = (status: number, reason: string, more: { retryAfter?: number; extra?: Record<string, unknown> } = {}) => ({
 	ok: false as const,

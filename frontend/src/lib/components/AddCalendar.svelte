@@ -4,9 +4,9 @@
 	import Button from './Button.svelte';
 	import Field from './Field.svelte';
 	import Toast from './Toast.svelte';
-	import { submitter } from '$lib/enhance.svelte';
-	import { dicts } from '$lib/i18n';
-	import { refusal } from '$lib/refusal';
+	import { submitter } from '#lib/enhance.svelte.ts';
+	import { dicts } from '#lib/i18n/index.ts';
+	import { refusal } from '#lib/refusal.ts';
 
 	// Posts to ?/addLink on the page that includes it (FR-024, US2-1 to US2-3).
 	let { form }: { form: unknown } = $props();

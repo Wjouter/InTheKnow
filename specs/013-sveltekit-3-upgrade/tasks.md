@@ -53,17 +53,17 @@ that protect US1 are Phase 2, the upgrade is Phase 3 (US1), and US2 and US3 chec
 
 ### Tests for User Story 1
 
-- [ ] T007 [US1] In `frontend/e2e/behaviour.spec.ts`, add the two checks for today's defects: the error page for a history that cannot be loaded (US1-3), and the card that stays open when another tab changes the theme. See both fail before T008 (FR-007)
+- [X] T007 [US1] In `frontend/e2e/behaviour.spec.ts`, add the two checks for today's defects: the error page for a history that cannot be loaded (US1-3), and the card that stays open when another tab changes the theme. See both fail before T008 (FR-007)
 
 ### Implementation for User Story 1
 
-- [ ] T008 [US1] In `frontend/package.json`, set the versions of research R1, remove the `cookie` override and add the `#lib` imports; update `frontend/package-lock.json` with `npm install`, without updating anything else
-- [ ] T009 [US1] Move `frontend/svelte.config.js` into `frontend/vite.config.ts` with typed CSP sources, delete it, and let `frontend/tsconfig.json` extend `$app/tsconfig` with its own `include` and `exclude` (research R2)
-- [ ] T010 [US1] Create `frontend/src/env.ts` with an optional `API_URL` and use it in `frontend/src/lib/server/api.ts` (contracts/server.md § Settings)
-- [ ] T011 [US1] Rewrite every `$lib` import in `frontend/src/` to `#lib` with a file extension, with a one-time script that is not committed; import the hook types from `@sveltejs/kit/hooks` and the form types from `$app/forms` (research R2)
-- [ ] T012 [US1] Use `error(status, message, { kind })` in `frontend/src/lib/server/api.ts`, `calendar.ts`, `presets.ts`, `frontend/src/routes/admin/+layout.server.ts` and `frontend/src/routes/changes/[id]/+page.server.ts`
-- [ ] T013 [US1] Replace `pushState`, `replaceState` and `invalidateAll` with shallow `goto` and `refreshAll` in `frontend/src/lib/components/Feed.svelte`, `History.svelte`, `frontend/src/routes/+layout.svelte`, `frontend/src/lib/theme.ts` and `enhance.svelte.ts` (research R4)
-- [ ] T014 [US1] Adjust the expected values in `frontend/src/lib/enhance.test.ts` and `frontend/src/routes/changes/[id]/page.server.test.ts` (research R2)
+- [X] T008 [US1] In `frontend/package.json`, set the versions of research R1, remove the `cookie` override and add the `#lib` imports; update `frontend/package-lock.json` with `npm install`, without updating anything else
+- [X] T009 [US1] Move `frontend/svelte.config.js` into `frontend/vite.config.ts` with typed CSP sources, delete it, and let `frontend/tsconfig.json` extend `$app/tsconfig` with its own `include` and `exclude` (research R2)
+- [X] T010 [US1] Create `frontend/src/env.ts` with an optional `API_URL` and use it in `frontend/src/lib/server/api.ts` (contracts/server.md § Settings)
+- [X] T011 [US1] Rewrite every `$lib` import in `frontend/src/` to `#lib` with a file extension, with a one-time script that is not committed; import the hook types from `@sveltejs/kit/hooks` and the form types from `$app/forms` (research R2)
+- [X] T012 [US1] Use `error(status, message, { kind })` in `frontend/src/lib/server/api.ts`, `calendar.ts`, `presets.ts`, `frontend/src/routes/admin/+layout.server.ts` and `frontend/src/routes/changes/[id]/+page.server.ts`
+- [X] T013 [US1] Replace `pushState`, `replaceState` and `invalidateAll` with shallow `goto` and `refreshAll` in `frontend/src/lib/components/Feed.svelte`, `History.svelte`, `frontend/src/routes/+layout.svelte`, `frontend/src/lib/theme.ts` and `enhance.svelte.ts` (research R4)
+- [X] T014 [US1] Adjust the expected values in `frontend/src/lib/enhance.test.ts` and `frontend/src/routes/changes/[id]/page.server.test.ts` (research R2)
 
 **Checkpoint**: check, unit tests, build and all browser tests pass, T007 included.
 
@@ -77,13 +77,13 @@ that protect US1 are Phase 2, the upgrade is Phase 3 (US1), and US2 and US3 chec
 
 ### Tests for User Story 2
 
-- [ ] T015 [US2] In `frontend/src/hooks.server.test.ts`, test `handleError`: nothing is logged for an `app` error, also not the email address in it; one line for a `framework` and for an unexpected error, with a readable description (FR-010, FR-011)
+- [X] T015 [US2] In `frontend/src/hooks.server.test.ts`, test `handleError`: nothing is logged for an `app` error, also not the email address in it; one line for a `framework` and for an unexpected error, with a readable description (FR-010, FR-011)
 
 ### Implementation for User Story 2
 
-- [ ] T016 [US2] Make `handleError` in `frontend/src/hooks.server.ts` follow `kind` (research R3, contracts/server.md § Log lines)
-- [ ] T017 [US2] Build the old and the new web image with `frontend/Dockerfile`, run the browser tests against both, compare their logs, and check that cookies set by one version work in the other (FR-002, FR-009)
-- [ ] T018 [US2] Search `DEPLOY.md`, `README.md` and `QUICKSTART.md` for anything the upgrade makes wrong and correct it (FR-012)
+- [X] T016 [US2] Make `handleError` in `frontend/src/hooks.server.ts` follow `kind` (research R3, contracts/server.md § Log lines)
+- [X] T017 [US2] Build the old and the new web image with `frontend/Dockerfile`, run the browser tests against both, compare their logs, and check that cookies set by one version work in the other (FR-002, FR-009)
+- [X] T018 [US2] Search `DEPLOY.md`, `README.md` and `QUICKSTART.md` for anything the upgrade makes wrong and correct it (FR-012)
 
 **Checkpoint**: the image can replace the old one and be replaced by it.
 
@@ -95,8 +95,8 @@ that protect US1 are Phase 2, the upgrade is Phase 3 (US1), and US2 and US3 chec
 
 **Independent Test**: the automated checks of quickstart.md, from a clean checkout.
 
-- [ ] T019 [US3] From a clean checkout of `frontend/`, run `npm ci`, `npm audit`, the check, the tests and the build. Confirm 0 conflicts, vulnerabilities, warnings and deprecation messages, and the empty searches of quickstart.md (FR-016 to FR-018)
-- [ ] T020 [US3] Compare `frontend/package-lock.json` with the old one: only packages the upgrade needs changed, and every new license is GPL-3.0-compatible (FR-017)
+- [X] T019 [US3] From a clean checkout of `frontend/`, run `npm ci`, `npm audit`, the check, the tests and the build. Confirm 0 conflicts, vulnerabilities, warnings and deprecation messages, and the empty searches of quickstart.md (FR-016 to FR-018)
+- [X] T020 [US3] Compare `frontend/package-lock.json` with the old one: only packages the upgrade needs changed, and every new license is GPL-3.0-compatible (FR-017)
 
 ---
 

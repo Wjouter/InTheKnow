@@ -77,6 +77,32 @@ test.describe('history card (US1-1, US1-2)', () => {
 		await expect(page.locator('.entry').first()).toBeVisible();
 		await expect(card(page)).toHaveCount(0);
 	});
+
+	test('stays open when another tab changes the theme', async ({ page, context }) => {
+		await open(page, '/changes');
+		await page.locator('a.change').first().click();
+		await expect(card(page)).toBeVisible();
+		const other = await context.newPage();
+		await open(other, '/settings/preferences');
+		const refreshed = page.waitForResponse((r) => r.url().includes('__data.json'));
+		await other.getByRole('radio', { name: en.theme.dark }).check();
+		await (await refreshed).finished();
+		await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+		await expect(card(page)).toBeVisible();
+		await page.keyboard.press('Escape');
+		await expect(card(page)).toHaveCount(0);
+		await expect(page).toHaveURL('/changes');
+	});
+});
+
+test('a change whose history is gone leads to the error page (US1-3)', async ({ page, context, baseURL }) => {
+	await signIn(context, baseURL, 'gone-1');
+	await open(page, '/changes');
+	await page.locator('a.change').first().click();
+	await expect(page.getByRole('heading', { level: 1, name: en.errors.notFoundTitle })).toBeVisible();
+	await expect(card(page)).toHaveCount(0);
+	await page.goBack();
+	await expect(page.locator('a.change').first()).toBeVisible();
 });
 
 test('step-up asks for the password again and then finishes the change (US1-4)', async ({ page, context, baseURL }) => {

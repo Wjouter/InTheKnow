@@ -1,8 +1,8 @@
 import { fail, type ActionFailure, type RequestEvent } from '@sveltejs/kit';
-import { reasonMessage } from '$lib/codes';
+import { reasonMessage } from '#lib/codes.ts';
 import { formatter } from './format';
 import { api, type ApiFailure } from './api';
-import type { Refusal } from '$lib/refusal';
+import type { Refusal } from '#lib/refusal.ts';
 
 // Shared by every form action (research R7, R8).
 

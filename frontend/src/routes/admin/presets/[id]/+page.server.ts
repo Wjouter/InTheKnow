@@ -1,4 +1,4 @@
-import { deletePreset, loadPreset, savePreset } from '$lib/server/presets';
+import { deletePreset, loadPreset, savePreset } from '#lib/server/presets.ts';
 
 export const load = async (event) => ({ preset: await loadPreset(event, '/api/admin/presets', 'global') });
 

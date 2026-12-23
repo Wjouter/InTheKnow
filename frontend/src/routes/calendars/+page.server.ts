@@ -1,7 +1,7 @@
-import { api, must } from '$lib/server/api';
-import { addLink } from '$lib/server/actions';
-import { calendarView, type Calendar } from '$lib/server/changes';
-import { formatter } from '$lib/server/format';
+import { api, must } from '#lib/server/api.ts';
+import { addLink } from '#lib/server/actions.ts';
+import { calendarView, type Calendar } from '#lib/server/changes.ts';
+import { formatter } from '#lib/server/format.ts';
 
 export const load = async (event) => {
 	const { t, lang, tz } = event.locals;

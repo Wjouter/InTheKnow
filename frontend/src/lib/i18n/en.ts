@@ -1,4 +1,4 @@
-import type { CheckFailure, Reason } from '$lib/codes';
+import type { CheckFailure, Reason } from '#lib/codes.ts';
 
 // The source dictionary. nl.ts must have exactly these keys (SC-008). Plain language, no status codes (FR-041).
 export const en = {

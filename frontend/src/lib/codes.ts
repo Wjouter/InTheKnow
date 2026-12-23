@@ -1,4 +1,4 @@
-import type { Dict } from '$lib/i18n';
+import type { Dict } from '#lib/i18n/index.ts';
 
 // Every reason the API can send to a route the frontend calls (001 to 005 contracts/api.md), plus the frontend's own
 // `unavailable` and `unknown`. codes.test.ts keeps this list complete, and svelte-check keeps the dictionaries

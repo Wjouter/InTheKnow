@@ -4,9 +4,9 @@
 	import Badge from './Badge.svelte';
 	import Button from './Button.svelte';
 	import Field from './Field.svelte';
-	import { submitter } from '$lib/enhance.svelte';
-	import { dicts } from '$lib/i18n';
-	import { refusal } from '$lib/refusal';
+	import { submitter } from '#lib/enhance.svelte.ts';
+	import { dicts } from '#lib/i18n/index.ts';
+	import { refusal } from '#lib/refusal.ts';
 
 	type Item = { id: number; name: string; isDefault: boolean; followers: number | null; sentences: string[] };
 	// A list of presets as cards: editable ones link to their page; others can only be copied (US3-7).

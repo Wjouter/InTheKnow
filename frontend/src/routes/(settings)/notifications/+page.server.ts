@@ -1,7 +1,7 @@
-import { api, must } from '$lib/server/api';
-import { field, refuse } from '$lib/server/actions';
-import { channelFailureMessage } from '$lib/codes';
-import { formatter } from '$lib/server/format';
+import { api, must } from '#lib/server/api.ts';
+import { field, refuse } from '#lib/server/actions.ts';
+import { channelFailureMessage } from '#lib/codes.ts';
+import { formatter } from '#lib/server/format.ts';
 
 export type Status = 'awaitingConfirmation' | 'active' | 'paused' | 'unsubscribed' | 'failing';
 export type Channel = {

@@ -1,9 +1,10 @@
-import { redirect, type Handle, type HandleServerError } from '@sveltejs/kit';
-import { api } from '$lib/server/api';
-import { dicts, pickLang } from '$lib/i18n';
-import { isPublic } from '$lib/paths';
-import { returnPath } from '$lib/next';
-import { pickTheme } from '$lib/theme';
+import { redirect } from '@sveltejs/kit';
+import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
+import { api } from '#lib/server/api.ts';
+import { dicts, pickLang } from '#lib/i18n/index.ts';
+import { isPublic } from '#lib/paths.ts';
+import { returnPath } from '#lib/next.ts';
+import { pickTheme } from '#lib/theme.ts';
 
 // research R3 to R6, R9, R16, R17.
 
@@ -97,8 +98,10 @@ function log(method: string, pathname: string, status: number, started: number) 
 	console.log(`${new Date().toISOString()} ${method} ${pathname} ${status} ${Math.round(performance.now() - started)}ms`);
 }
 
-export const handleError: HandleServerError = ({ error, event }) => {
-	const e = error instanceof Error ? error : new Error(String(error));
+export const handleError: HandleServerError = ({ kind, error, event }) => {
+	// A refusal the app chose with error(): the page shows it, api() has logged it, and its body can hold an address.
+	if (kind === 'app') return;
+	const e = error instanceof Error ? error : new Error(kind === 'framework' ? error.message : String(error));
 	console.error(`${new Date().toISOString()} ${event.url.pathname} ${e.name}: ${e.message}`);
 	return { message: (event.locals.t ?? dicts.en).errors.generic };
 };

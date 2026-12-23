@@ -1,5 +1,5 @@
-import { api } from '$lib/server/api';
-import { refuse } from '$lib/server/actions';
+import { api } from '#lib/server/api.ts';
+import { refuse } from '#lib/server/actions.ts';
 
 export const load = ({ url }) => ({ hasToken: Boolean(url.searchParams.get('token')) });
 

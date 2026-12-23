@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { goto, preloadData, pushState } from '$app/navigation';
+	import { goto, preloadData } from '$app/navigation';
 	import { page } from '$app/state';
 	import ChangeGroup from './ChangeGroup.svelte';
 	import HistoryCard from './HistoryCard.svelte';
-	import { dicts } from '$lib/i18n';
-	import { opensCard } from '$lib/history';
-	import type { ChangeGroup as Group } from '$lib/server/changes';
+	import { dicts } from '#lib/i18n/index.ts';
+	import { opensCard } from '#lib/history.ts';
+	import type { ChangeGroup as Group } from '#lib/server/changes.ts';
 
 	let { groups }: { groups: Group[] } = $props();
 	const t = $derived(dicts[page.data.lang]);
@@ -22,7 +22,7 @@
 		const r = await preloadData(href);
 		if (r.type === 'loaded' && r.status === 200) {
 			const d = r.data as NonNullable<App.PageState['history']>;
-			pushState(href, { history: { history: d.history, openedId: d.openedId, all: d.all } });
+			await goto(href, { shallow: true, state: { history: { history: d.history, openedId: d.openedId, all: d.all } } });
 		} else await goto(href);
 	}
 

@@ -1,5 +1,5 @@
-import type { Dict, Lang } from '$lib/i18n';
-import type { Theme } from '$lib/theme';
+import type { Dict, Lang } from '#lib/i18n/index.ts';
+import type { Theme } from '#lib/theme.ts';
 
 declare global {
 	/** The release version (vite.config.ts), "dev" outside a release build. */
@@ -37,7 +37,7 @@ declare global {
 		// over the feed (010 research R8): the data of /changes/{id}; `historyAll` the toggle set inside a history.
 		interface PageState {
 			notice?: string;
-			history?: { history: import('$lib/history').HistoryPage; openedId: number; all: boolean | null };
+			history?: { history: import('#lib/history.ts').HistoryPage; openedId: number; all: boolean | null };
 			historyAll?: boolean;
 		}
 		interface Error {

@@ -1,8 +1,8 @@
 <script lang="ts">
-	import Button from '$lib/components/Button.svelte';
-	import Feed from '$lib/components/Feed.svelte';
-	import PageIntro from '$lib/components/PageIntro.svelte';
-	import { dicts } from '$lib/i18n';
+	import Button from '#lib/components/Button.svelte';
+	import Feed from '#lib/components/Feed.svelte';
+	import PageIntro from '#lib/components/PageIntro.svelte';
+	import { dicts } from '#lib/i18n/index.ts';
 
 	let { data } = $props();
 	const t = $derived(dicts[data.lang]);

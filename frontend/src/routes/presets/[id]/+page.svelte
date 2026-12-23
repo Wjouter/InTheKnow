@@ -1,7 +1,7 @@
 <script lang="ts">
-	import PageIntro from '$lib/components/PageIntro.svelte';
-	import PresetEditor from '$lib/components/PresetEditor.svelte';
-	import { dicts } from '$lib/i18n';
+	import PageIntro from '#lib/components/PageIntro.svelte';
+	import PresetEditor from '#lib/components/PresetEditor.svelte';
+	import { dicts } from '#lib/i18n/index.ts';
 
 	let { data, form } = $props();
 	const t = $derived(dicts[data.lang]);

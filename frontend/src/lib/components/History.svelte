@@ -1,10 +1,10 @@
 <script lang="ts">
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
-	import { replaceState } from '$app/navigation';
+	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import Badge from './Badge.svelte';
-	import { dicts } from '$lib/i18n';
-	import { historyHref, historyView, type HistoryEntry, type HistoryPage } from '$lib/history';
+	import { dicts } from '#lib/i18n/index.ts';
+	import { historyHref, historyView, type HistoryEntry, type HistoryPage } from '#lib/history.ts';
 
 	// The history of one lesson, shared by the card and the full page (010 contracts/pages.md § Shared content).
 	let { history, openedId, all, cap = null }: { history: HistoryPage; openedId: number; all: boolean | null; cap?: number | null } =
@@ -12,7 +12,7 @@
 
 	const t = $derived(dicts[page.data.lang]);
 	const h = $derived(t.history);
-	// The toggle writes the address with replaceState, so it needs no request and adds no history step (FR-014a).
+	// The toggle writes the address without navigating, so it needs no request and adds no history step (FR-014a).
 	const effectiveAll = $derived(page.state.historyAll ?? all);
 	const view = $derived(historyView(history.entries, { all: effectiveAll, openedId, cap }));
 	const pageHref = $derived(historyHref(openedId, effectiveAll));
@@ -24,7 +24,7 @@
 		const on = e.currentTarget.checked;
 		const url = new URL(location.href);
 		url.searchParams.set('all', on ? '1' : '0');
-		replaceState(url, { ...page.state, historyAll: on });
+		goto(url, { shallow: true, replace: true, state: { ...page.state, historyAll: on } });
 	}
 
 	const isOpened = (e: HistoryEntry) => e.ids.includes(openedId);

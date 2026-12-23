@@ -1,6 +1,6 @@
-import { api, must, signedIn } from '$lib/server/api';
-import { field, refuse } from '$lib/server/actions';
-import { pickTheme, storeTheme } from '$lib/theme';
+import { api, must, signedIn } from '#lib/server/api.ts';
+import { field, refuse } from '#lib/server/actions.ts';
+import { pickTheme, storeTheme } from '#lib/theme.ts';
 
 export type Settings = { language: 'en' | 'nl'; timeZone: string | null; effectiveTimeZone: string };
 

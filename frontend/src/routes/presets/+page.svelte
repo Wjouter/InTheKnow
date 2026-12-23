@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import Button from '$lib/components/Button.svelte';
-	import Field from '$lib/components/Field.svelte';
-	import PageIntro from '$lib/components/PageIntro.svelte';
-	import PresetList from '$lib/components/PresetList.svelte';
-	import { submitter } from '$lib/enhance.svelte';
-	import { dicts } from '$lib/i18n';
-	import { refusal } from '$lib/refusal';
+	import Button from '#lib/components/Button.svelte';
+	import Field from '#lib/components/Field.svelte';
+	import PageIntro from '#lib/components/PageIntro.svelte';
+	import PresetList from '#lib/components/PresetList.svelte';
+	import { submitter } from '#lib/enhance.svelte.ts';
+	import { dicts } from '#lib/i18n/index.ts';
+	import { refusal } from '#lib/refusal.ts';
 
 	let { data, form } = $props();
 	const t = $derived(dicts[data.lang]);

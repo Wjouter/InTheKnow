@@ -1,8 +1,8 @@
 import { fail, redirect } from '@sveltejs/kit';
-import { api } from '$lib/server/api';
-import { refuse } from '$lib/server/actions';
-import { calendarId } from '$lib/server/calendar';
-import type { Refusal } from '$lib/refusal';
+import { api } from '#lib/server/api.ts';
+import { refuse } from '#lib/server/actions.ts';
+import { calendarId } from '#lib/server/calendar.ts';
+import type { Refusal } from '#lib/refusal.ts';
 
 export const actions = {
 	remove: async (event) => {

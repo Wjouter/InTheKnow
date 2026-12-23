@@ -1,4 +1,4 @@
-/** What an action returns on an API refusal (research R7). Built by refuse() in $lib/server/actions. */
+/** What an action returns on an API refusal (research R7). Built by refuse() in #lib/server/actions. */
 export type Refusal = { reason: string; message: string; rule?: number; stepUp?: true; values?: Record<string, string> };
 
 /** The refusal in an action result, if it is one. */

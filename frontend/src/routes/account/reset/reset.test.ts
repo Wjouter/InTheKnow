@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fakeEvent } from '$lib/server/fake';
-import * as apiModule from '$lib/server/api';
+import { fakeEvent } from '#lib/server/fake.ts';
+import * as apiModule from '#lib/server/api.ts';
 import { load } from './+page.server';
 
-vi.mock('$lib/server/api', async (orig) => ({ ...(await orig<typeof apiModule>()), api: vi.fn() }));
+vi.mock('#lib/server/api.ts', async (orig) => ({ ...(await orig<typeof apiModule>()), api: vi.fn() }));
 const api = vi.mocked(apiModule.api);
 
 beforeEach(() => vi.clearAllMocks());
