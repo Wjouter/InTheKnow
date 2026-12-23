@@ -89,7 +89,7 @@ README.
   file path): the current calendar package reads it wrongly as a line break. The new version of that package reads it
   correctly. For such an event the text differs once from what is stored, so subscribers can get one change message
   after the upgrade. This is accepted: it is rare, it happens once, and the text becomes right.
-- **A server with a processor from before about 2009**: .NET 11 does not start on it. ARM servers are not affected.
+- **A server with a processor from before about 2011**: .NET 11 does not start on it. ARM servers are not affected.
 - **A background task fails unexpectedly**: the app stops, as today, but now reports failure to the system instead of a
   normal exit. The shipped stack restarts it in both cases.
 - **A release that also contains a feature with a migration**: going back then needs the backup, as DEPLOY.md already

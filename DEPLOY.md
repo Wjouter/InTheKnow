@@ -9,6 +9,15 @@ arguments as `docker compose`.
 ## Prerequisites
 
 - A Linux server, amd64 or arm64, with **time sync** enabled. Two-step verification codes depend on the clock.
+- On amd64, a **processor with x86-64-v2**. Nearly every Intel or AMD server processor since 2011 has it, but a virtual
+  server can hide it. Check it on the server; the output must contain `x86-64-v2 (supported, searched)`:
+
+  ```bash
+  /lib64/ld-linux-x86-64.so.2 --help | grep x86-64-v
+  ```
+
+  Without it the API doesn't start. If the command prints nothing (a Linux from before 2021), `grep -c sse4_2 /proc/cpuinfo`
+  must print more than 0. Every arm64 processor works.
 - **Docker Engine with Compose v2, version 28 or later** (check with `docker version --format '{{.Server.Version}}'`).
   Older engines let other hosts on the same LAN reach loopback-published ports and container addresses directly,
   the database included. Or **Podman** with `podman compose` (see [Podman](#podman), including the rootful check).
@@ -265,7 +274,8 @@ Docker's default `json-file` log driver doesn't rotate. To rotate, set `"log-dri
 1. Back up (see [Backup and restore](#backup-and-restore)).
 2. Keep the current definition: `mv compose.yaml compose-X.Y.Z.yaml`.
 3. Download the new release's `compose.yaml`.
-4. Add any new settings that its release notes list to `.env`.
+4. Add any new settings that its release notes list to `.env`, and check any new requirement they name (see
+   [Prerequisites](#prerequisites)).
 5. `docker compose pull`. If this fails, nothing changed and the old version keeps running.
 6. `docker compose up -d`. The API applies new migrations at startup.
 

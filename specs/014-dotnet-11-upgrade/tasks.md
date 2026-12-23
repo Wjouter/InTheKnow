@@ -22,15 +22,15 @@ description: "Task list for 014 .NET 11 backend upgrade"
 
 ## Phase 1: Setup (the test on the current version)
 
-- [ ] T001 In `backend/InTheKnow.Tests/FeedParserTests.cs`, add a test that `\\n` in an event text is read as a backslash and an n, and `\n` as a line break. Run it on .NET 10 with Ical.Net 5.2.3 and see it fail (FR-005, research R3)
+- [X] T001 In `backend/InTheKnow.Tests/FeedParserTests.cs`, add a test that `\\n` in an event text is read as a backslash and an n, and `\n` as a line break. Run it on .NET 10 with Ical.Net 5.2.3 and see it fail (FR-005, research R3)
 
 ---
 
 ## Phase 2: Foundational (the upgrade)
 
-- [ ] T002 Set the target framework in `Directory.Build.props`, the package versions of research R1 in `backend/InTheKnow/InTheKnow.csproj` and `backend/InTheKnow.Tests/InTheKnow.Tests.csproj`, and regenerate both `packages.lock.json` with `dotnet restore --force-evaluate` (FR-012 to FR-014)
-- [ ] T003 [P] Set the image tags to 11.0 in `backend/Dockerfile` (research R4)
-- [ ] T004 [P] Set the SDK of the backend job to `11.0.x` in `.github/workflows/ci.yml`
+- [X] T002 Set the target framework in `Directory.Build.props`, the package versions of research R1 in `backend/InTheKnow/InTheKnow.csproj` and `backend/InTheKnow.Tests/InTheKnow.Tests.csproj`, and regenerate both `packages.lock.json` with `dotnet restore --force-evaluate` (FR-012 to FR-014)
+- [X] T003 [P] Set the image tags to 11.0 in `backend/Dockerfile` (research R4)
+- [X] T004 [P] Set the SDK of the backend job to `11.0.x` in `.github/workflows/ci.yml`
 
 **Checkpoint**: a locked restore and the build finish with 0 warnings, and T001 passes.
 
@@ -40,8 +40,8 @@ description: "Task list for 014 .NET 11 backend upgrade"
 
 **Independent Test**: the whole suite passes on the build machine and on the system of the image.
 
-- [ ] T005 [US1] Run the whole suite from `backend/InTheKnow.Tests/` on the build machine (SC-001)
-- [ ] T006 [US1] Run the whole suite from `backend/InTheKnow.Tests/` in the SDK image, as in `specs/014-dotnet-11-upgrade/quickstart.md` (FR-006)
+- [X] T005 [US1] Run the whole suite from `backend/InTheKnow.Tests/` on the build machine (SC-001)
+- [X] T006 [US1] Run the whole suite from `backend/InTheKnow.Tests/` in the SDK image, as in `specs/014-dotnet-11-upgrade/quickstart.md` (FR-006)
 
 ---
 
@@ -49,8 +49,8 @@ description: "Task list for 014 .NET 11 backend upgrade"
 
 **Independent Test**: old image, new image and old image again all start on one database.
 
-- [ ] T007 [P] [US2] Name the processor requirement and the command that checks it under Prerequisites and in Upgrade and rollback in `DEPLOY.md` (FR-010)
-- [ ] T008 [US2] Build both images with `backend/Dockerfile` and run the upgrade and rollback of `specs/014-dotnet-11-upgrade/quickstart.md` (FR-007, FR-009)
+- [X] T007 [P] [US2] Name the processor requirement and the command that checks it under Prerequisites and in Upgrade and rollback in `DEPLOY.md` (FR-010)
+- [X] T008 [US2] Build both images with `backend/Dockerfile` and run the upgrade and rollback of `specs/014-dotnet-11-upgrade/quickstart.md` (FR-007, FR-009)
 
 ---
 
@@ -58,9 +58,9 @@ description: "Task list for 014 .NET 11 backend upgrade"
 
 **Independent Test**: the searches of quickstart.md find nothing, and no package is outdated.
 
-- [ ] T009 [P] [US3] Name the .NET 11 SDK in `README.md` and `QUICKSTART.md` (FR-011)
-- [ ] T010 [P] [US3] Change the example tag in `.specify/memory/constitution.md` to `aspnet:11.0`, with a patch version (FR-011)
-- [ ] T011 [US3] Run the searches and the outdated check of `specs/014-dotnet-11-upgrade/quickstart.md` (FR-013, SC-006)
+- [X] T009 [P] [US3] Name the .NET 11 SDK in `README.md` and `QUICKSTART.md` (FR-011)
+- [X] T010 [P] [US3] Change the example tag in `.specify/memory/constitution.md` to `aspnet:11.0`, with a patch version (FR-011)
+- [X] T011 [US3] Run the searches and the outdated check of `specs/014-dotnet-11-upgrade/quickstart.md` (FR-013, SC-006)
 
 ---
 
