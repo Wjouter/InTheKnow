@@ -17,7 +17,7 @@
 
 <svelte:head><title>{t.settings.preferences} · InTheKnow</title></svelte:head>
 
-<form method="POST" action="?/save" use:enhance={s.enhance} class="stack">
+<form method="POST" action="?/save" {@attach enhance(s.enhance)} class="stack">
 	<h2>{t.settings.preferences}</h2>
 	{#if formError(form, 'invalid_language', 'invalid_time_zone', 'invalid_home_page')}
 		<p class="notice error" role="alert">{formError(form, 'invalid_language', 'invalid_time_zone', 'invalid_home_page')}</p>

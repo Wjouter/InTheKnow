@@ -67,6 +67,11 @@ for (const lang of ['en', 'nl'] as const) {
 
 			for (const p of pages) {
 				test(`${p.signedIn ? 'signed in' : 'visitor'} ${p.path}`, async ({ page, context, baseURL }) => {
+					// The content security policy blocks nothing the app itself asks for (015 FR-009).
+					const blocked: string[] = [];
+					page.on('console', (m) => {
+						if (m.text().includes('Content Security Policy')) blocked.push(m.text().slice(0, 200));
+					});
 					const url = baseURL!;
 					await context.addCookies([
 						p.signedIn ? { name: 'itk_session', value: lang, url } : { name: 'itk_lang', value: lang, url },
@@ -95,6 +100,7 @@ for (const lang of ['en', 'nl'] as const) {
 						await expect(page.getByRole('status').getByText(t.saved, { exact: true })).toBeVisible();
 						await noContrastFailures(page);
 					}
+					expect(blocked).toEqual([]);
 				});
 			}
 		});

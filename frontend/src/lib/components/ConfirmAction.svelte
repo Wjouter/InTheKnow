@@ -39,7 +39,7 @@
 <Dialog bind:open {title} {children}>
 	{#snippet actions()}
 		<Button type="button" variant="ghost" onclick={() => (open = false)}>{t.cancel}</Button>
-		<form method="POST" {action} use:enhance={enhanceWith} onsubmit={() => (open = false)}>
+		<form method="POST" {action} {@attach enhance(enhanceWith)} onsubmit={() => (open = false)}>
 			{#each Object.entries(fields) as [name, value] (name)}<input type="hidden" {name} {value} />{/each}
 			<Button variant="dark" disabled={pending}>{confirm}</Button>
 		</form>

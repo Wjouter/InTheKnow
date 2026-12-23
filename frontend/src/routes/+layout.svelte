@@ -45,7 +45,7 @@
 <svelte:head><title>{unavailable ? `${t.errors.unavailableTitle} · InTheKnow` : 'InTheKnow'}</title></svelte:head>
 
 <Header />
-<main class:with-phone-nav={data.me}>
+<main class={{ 'with-phone-nav': data.me }}>
 	{#if data.unavailable}
 		<div class="wrap stack">
 			<h1>{t.errors.unavailableTitle}</h1>

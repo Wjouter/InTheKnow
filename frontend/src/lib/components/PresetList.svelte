@@ -30,7 +30,7 @@
 				<p class="muted">{t.rules.editor.noRules}</p>
 			{/if}
 			{#if copy}
-				<form method="POST" action="?/copy" use:enhance={s.enhance} class="row copy">
+				<form method="POST" action="?/copy" {@attach enhance(s.enhance)} class="row copy">
 					<input type="hidden" name="copyOf" value={String(p.id)} />
 					<Field
 						label={t.presets.copyLabel}

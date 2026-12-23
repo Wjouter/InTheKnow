@@ -120,7 +120,8 @@ const rules: Preset['rules'] = [
 
 export const presets: Preset[] = [
 	{ id: 1, name: 'My filter', scope: 'personal', rules },
-	{ id: 2, name: 'School default', scope: 'global', isDefault: true, rules, followers: 12 }
+	{ id: 2, name: 'School default', scope: 'global', isDefault: true, rules, followers: 12 },
+	{ id: 3, name: 'Followed filter', scope: 'personal', rules, followers: 2 }
 ];
 
 export const filter: Filter = {

@@ -14,7 +14,7 @@ export function isStepUp(result: ActionResult): boolean {
 }
 
 /**
- * The shared `use:enhance` callback: `pending` while a submission is in flight (FR-044). On a step-up refusal it keeps
+ * The shared callback for `enhance`: `pending` while a submission is in flight (FR-044). On a step-up refusal it keeps
  * the form as it is and opens the step-up dialog; `resubmit()` then sends the same form again (FR-020). With `notice`,
  * a redirect to `notice.at` shows that notice there (not, say, a redirect to sign-in after the session ended).
  */

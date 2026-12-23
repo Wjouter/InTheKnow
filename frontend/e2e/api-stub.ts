@@ -67,6 +67,9 @@ createServer(async (req, res) => {
 	if (kind === 'stepup' && route === '/api/me/password' && !confirmed.has(token!)) {
 		return send(403, { reason: 'reauthentication_required' });
 	}
+	if (kind === 'badrule' && req.method === 'PUT' && route === '/api/me/calendars/{id}/filter') {
+		return send(400, { reason: 'invalid_rules', rule: 1 });
+	}
 	if (route === '/api/me/reauthenticate') {
 		if (JSON.parse(await text(req)).password !== f.password) return send(400, { reason: 'password_incorrect' });
 		confirmed.add(token!);

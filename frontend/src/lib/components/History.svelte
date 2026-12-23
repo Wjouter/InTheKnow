@@ -94,9 +94,7 @@
 	<ol class="entries">
 		{#each view.shown as e (e.key)}
 			<li
-				class="entry {bar(e)}"
-				class:opened={isOpened(e)}
-				class:hidden={e.outcome === 'hidden'}
+				class={['entry', bar(e), { opened: isOpened(e), hidden: e.outcome === 'hidden' }]}
 				aria-current={isOpened(e) ? 'true' : undefined}
 				data-opened={isOpened(e) ? '' : undefined}
 			>
@@ -107,14 +105,14 @@
 					{#if e.outcome === 'hidden'}<Badge>{t.changes.hidden}</Badge>{:else if e.outcome === 'lowPriority' && !e.rows.length}<Badge>{t.changes.lowPriority}</Badge>{/if}
 					{#if isOpened(e)}<span class="opened-label">{h.opened}</span>{/if}
 				</div>
-				<span class="entry-name" class:struck={e.kind === 'removed'}>{e.name}</span>
+				<span class={['entry-name', { struck: e.kind === 'removed' }]}>{e.name}</span>
 				{#if e.summary}<p class="summary">{e.summary}</p>{/if}
 				{#if e.rows.length}
 					<ul class="rows">
 						{#each e.rows as r, i (i)}
 							<li class={r.outcome}>
 								<span class="row-label">{r.label}</span>
-								<span class="values" class:free={r.wrap}>
+								<span class={['values', { free: r.wrap }]}>
 									<span class="before"><span class="visually-hidden">{h.before}</span> <s>{r.before}</s></span>
 									<span class="arrow" aria-hidden="true">→</span>
 									<span class="after"><span class="visually-hidden">{h.after}</span> {r.after}</span>

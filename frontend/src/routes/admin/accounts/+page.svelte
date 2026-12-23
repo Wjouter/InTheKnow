@@ -40,7 +40,7 @@
 					<p class="muted">{w.created(a.created)}</p>
 					<div class="row">
 						{#if a.role === 'user'}
-							<form method="POST" action="?/setRole" use:enhance={s.enhance}>
+							<form method="POST" action="?/setRole" {@attach enhance(s.enhance)}>
 								<input type="hidden" name="accountId" value={String(a.id)} />
 								<input type="hidden" name="role" value="admin" />
 								<Button size="sm" variant="secondary" disabled={s.pending}>{w.makeAdmin}</Button>
@@ -51,7 +51,7 @@
 							</ConfirmAction>
 						{/if}
 						{#if a.disabled}
-							<form method="POST" action="?/enable" use:enhance={s.enhance}>
+							<form method="POST" action="?/enable" {@attach enhance(s.enhance)}>
 								<input type="hidden" name="accountId" value={String(a.id)} />
 								<Button size="sm" variant="secondary" disabled={s.pending}>{w.enable}</Button>
 							</form>

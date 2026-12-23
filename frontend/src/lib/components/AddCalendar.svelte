@@ -16,7 +16,7 @@
 	const added = $derived(form && typeof form === 'object' && 'added' in form);
 </script>
 
-<form method="POST" action="?/addLink" use:enhance={s.enhance} class="stack add">
+<form method="POST" action="?/addLink" {@attach enhance(s.enhance)} class="stack add">
 	<h2>{t.calendars.addTitle}</h2>
 	<Field
 		label={t.calendars.link}
