@@ -29,7 +29,7 @@
 		id="label"
 		name="label"
 		maxlength={100}
-		hint={t.calendarNotifications.labelHint(data.name)}
+		hint={t.calendarNotifications.labelHint(data.defaultName)}
 		error={fieldError(form, 'invalid_label')}
 		value={r?.values?.label ?? data.label ?? ''}
 	/>

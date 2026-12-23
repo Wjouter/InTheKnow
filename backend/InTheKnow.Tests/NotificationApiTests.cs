@@ -122,18 +122,18 @@ public class NotificationApiTests
         const string feed = "Hogeschool Inholland - Rooster - ALET26VT4A";
 
         var get = await SendAsync(d.S1, HttpMethod.Get, path);
-        Assert.Equal("""{"notify":true,"label":null,"name":"Hogeschool Inholland - Rooster - ALET26VT4A"}""", get.Body!.ToJsonString());
+        Assert.Equal($$"""{"notify":true,"label":null,"name":"{{feed}}","defaultName":"{{feed}}"}""", get.Body!.ToJsonString());
         var put = await SendAsync(d.S1, HttpMethod.Put, path, """{"label":"Minor robotics"}""");
-        Assert.Equal("""{"notify":true,"label":"Minor robotics","name":"Minor robotics"}""", put.Body!.ToJsonString());
+        Assert.Equal($$"""{"notify":true,"label":"Minor robotics","name":"Minor robotics","defaultName":"{{feed}}"}""", put.Body!.ToJsonString());
         await Expect(SendAsync(d.S1, HttpMethod.Put, path, """{"label":""}"""), HttpStatusCode.BadRequest, "invalid_label");
         await Expect(SendAsync(d.S1, HttpMethod.Put, path, """{"notify":"yes"}"""), HttpStatusCode.BadRequest, "invalid_notify");
         await Expect(SendAsync(d.S1, HttpMethod.Put, path, "{}"), HttpStatusCode.BadRequest, "empty_body");
-        Assert.Equal("""{"notify":false,"label":"Minor robotics","name":"Minor robotics"}""", (await SendAsync(d.S1, HttpMethod.Put, path, """{"notify":false}""")).Body!.ToJsonString());
+        Assert.Equal($$"""{"notify":false,"label":"Minor robotics","name":"Minor robotics","defaultName":"{{feed}}"}""", (await SendAsync(d.S1, HttpMethod.Put, path, """{"notify":false}""")).Body!.ToJsonString());
 
         var calendars = (await d.S1.JsonAsync("/api/me/calendars")).AsArray();
         var c = Assert.Single(calendars)!;
         Assert.Equal((false, "Minor robotics", "Minor robotics"), (c["notify"]!.GetValue<bool>(), c["label"]!.GetValue<string>(), c["name"]!.GetValue<string>()));
-        Assert.Equal($$"""{"notify":false,"label":null,"name":"{{feed}}"}""", (await SendAsync(d.S1, HttpMethod.Put, path, """{"label":null}""")).Body!.ToJsonString());
+        Assert.Equal($$"""{"notify":false,"label":null,"name":"{{feed}}","defaultName":"{{feed}}"}""", (await SendAsync(d.S1, HttpMethod.Put, path, """{"label":null}""")).Body!.ToJsonString());
 
         await Expect(SendAsync(d.S2, HttpMethod.Get, $"/api/me/calendars/{calendar}/notifications"), HttpStatusCode.NotFound);
         await Expect(SendAsync(d.S2, HttpMethod.Put, $"/api/me/calendars/{calendar}/notifications", """{"notify":false}"""), HttpStatusCode.NotFound);
