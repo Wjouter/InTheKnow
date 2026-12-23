@@ -179,3 +179,9 @@ export const invites: Invite[] = [
 ];
 
 export const twoFactorSetup = { secret: 'JBSWY3DPEHPK3PXP', uri: 'otpauth://totp/InTheKnow:admin@example.com?secret=JBSWY3DPEHPK3PXP&issuer=InTheKnow' };
+
+/** What the stub accepts as the account's password when it asks for it again. */
+export const password = 'placeholder password';
+export const recoveryCodes = { recoveryCodes: ['aaaa-1111', 'bbbb-2222'] };
+export const shareableInvite = { link: 'https://app.example.com/account/invite?token=placeholder' };
+export const signIn = { token: 'en', secondFactorRequired: false };
