@@ -10,7 +10,7 @@
 
 	let { data, form } = $props();
 	const t = $derived(dicts[data.lang]);
-	const s = submitter();
+	const s = submitter({ reset: false });
 	const r = $derived(refusal(form));
 </script>
 

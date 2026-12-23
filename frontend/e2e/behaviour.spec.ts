@@ -378,3 +378,85 @@ test.describe('rule editor (015 US1-5)', () => {
 		expect(await edge(1)).not.toContain('2px');
 	});
 });
+
+test.describe('fields after a save (016)', () => {
+	const form = (page: Page, action: string) => page.locator(`main form[action="?/${action}"]`);
+	/** What a form shows: the value of each field, and whether a box or radio is on. */
+	const fields = (page: Page, action: string) =>
+		form(page, action).evaluate((el) =>
+			[...(el as HTMLFormElement).elements]
+				.filter((f) => f instanceof HTMLInputElement || f instanceof HTMLSelectElement || f instanceof HTMLTextAreaElement)
+				.map((f) => (f instanceof HTMLInputElement && ['checkbox', 'radio'].includes(f.type) ? `${f.name} ${f.value} ${f.checked}` : `${f.name} ${f.value}`))
+		);
+	const submit = async (page: Page, action: string) => {
+		const answered = page.waitForResponse((r) => r.request().method() === 'POST' && r.url().endsWith(`?/${action}`));
+		const button = form(page, action).locator('button:not([type="button"])');
+		await button.click();
+		const sent = (await answered).request().postData();
+		await expect(button).toBeEnabled();
+		return sent;
+	};
+
+	const edits: [path: string, action: string, change: (page: Page) => Promise<unknown>][] = [
+		['/calendars/1/notifications', 'save', (page) => page.locator('#label').fill('My class')],
+		['/settings/preferences', 'save', (page) => page.locator('#timeZone').selectOption('Europe/Amsterdam')],
+		['/presets/1', 'save', (page) => page.getByLabel(en.presets.name, { exact: true }).fill('Renamed')],
+		['/admin/presets/2', 'save', (page) => page.getByLabel(en.presets.name, { exact: true }).fill('Renamed')],
+		['/calendars/1/filter', 'saveRules', (page) => page.getByLabel(en.rules.editor.nameContains).fill('Geography')],
+		['/calendars/1/filter', 'applyPreset', (page) => page.locator('#presetId').selectOption('2')],
+		['/admin/sign-up', 'saveSettings', (page) => page.locator('#domains').fill('example.org')]
+	];
+	for (const [path, action, change] of edits) {
+		test(`${path} ${action}: stay as saved, and a second save sends the same (US1)`, async ({ page, context, baseURL }) => {
+			await signIn(context, baseURL);
+			await open(page, path);
+			await change(page);
+			const before = await fields(page, action);
+			const first = await submit(page, action);
+			expect(await fields(page, action)).toEqual(before);
+			expect(await submit(page, action)).toBe(first);
+		});
+	}
+
+	test('a form that adds something and a password are emptied (FR-004)', async ({ page, context, baseURL }) => {
+		await signIn(context, baseURL);
+		await open(page, '/notifications');
+		const target = form(page, 'add').locator('[name="target"]');
+		await target.fill('new@example.com');
+		await submit(page, 'add');
+		await expect(target).toHaveValue('');
+
+		await open(page, '/settings/security');
+		await page.locator('#password').fill('a new long password');
+		await submit(page, 'setPassword');
+		await expect(page.locator('#password')).toHaveValue('');
+	});
+
+	for (const kind of ['named', 'shareable']) {
+		test(`the invite form starts again after a ${kind} invite (US2)`, async ({ page, context, baseURL }) => {
+			await signIn(context, baseURL);
+			await open(page, '/admin/sign-up');
+			const fresh = await fields(page, 'createInvite');
+			const invite = form(page, 'createInvite');
+			await invite.locator(`input[name="kind"][value="${kind}"]`).check();
+			if (kind === 'named') {
+				await page.locator('#invite-email').fill('new@example.com');
+				await invite.locator('[name="grantsAdmin"]').check();
+			}
+			await page.locator('#valid-days').fill('3');
+			await page.locator('#invite-language').selectOption('nl');
+			await submit(page, 'createInvite');
+			expect(await fields(page, 'createInvite')).toEqual(fresh);
+		});
+	}
+
+	test('Enter in the invite form leaves keyboard focus in the form (US2)', async ({ page, context, baseURL }) => {
+		await signIn(context, baseURL);
+		await open(page, '/admin/sign-up');
+		const email = page.locator('#invite-email');
+		await email.fill('new@example.com');
+		await email.press('Enter');
+		await expect(email).toHaveValue('');
+		await expect(email).toBeFocused();
+	});
+});

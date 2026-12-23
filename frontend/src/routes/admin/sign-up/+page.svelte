@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	import { enhance } from '$app/forms';
 	import { beforeNavigate } from '$app/navigation';
 	import Badge from '#lib/components/Badge.svelte';
@@ -15,6 +16,20 @@
 	const t = $derived(dicts[data.lang]);
 	const w = $derived(t.admin.signUp);
 	const s = submitter();
+	const settingsForm = submitter({ reset: false });
+	// After an invite its fields are drawn again, so they start with their first values and not empty (016).
+	let invitesMade = $state(0);
+	const inviteForm = submitter({
+		reset: false,
+		onResult: async (result) => {
+			if (result.type !== 'success') return;
+			kind = 'named';
+			invitesMade++;
+			// After Enter in a field, that field is gone: focus the first new one (005 FR-043).
+			await tick();
+			if (document.activeElement === document.body) document.getElementById('invite-email')?.focus();
+		}
+	});
 	const r = $derived(refusal(form));
 	const refusedIn = (name: string) => (r?.values?.form === name ? r : null);
 	const done = $derived(form && 'done' in form ? (form.done as keyof typeof w.done) : null);
@@ -43,7 +58,7 @@
 <div class="stack">
 	{#if r && !r.values?.form}<p class="notice error" role="alert">{r.message}</p>{/if}
 
-	<form method="POST" action="?/saveSettings" {@attach enhance(s.enhance)} class="section">
+	<form method="POST" action="?/saveSettings" {@attach enhance(settingsForm.enhance)} class="section">
 		<h2>{w.settings}</h2>
 		<Switch id="open" name="open" label={w.open} description={w.openHint} checked={data.settings.open} />
 		<Field label={w.domains} id="domains" hint={w.domainsHint} error={refusedIn('settings')?.message}>
@@ -53,7 +68,7 @@
 				>
 			{/snippet}
 		</Field>
-		<div><Button disabled={s.pending}>{t.save}</Button></div>
+		<div><Button disabled={settingsForm.pending}>{t.save}</Button></div>
 	</form>
 
 	{#if link}
@@ -70,30 +85,32 @@
 		</section>
 	{/if}
 
-	<form method="POST" action="?/createInvite" {@attach enhance(s.enhance)} class="section">
+	<form method="POST" action="?/createInvite" {@attach enhance(inviteForm.enhance)} class="section">
 		<h2>{w.create}</h2>
 		{#if refusedIn('invite')}<p class="notice error" role="alert">{refusedIn('invite')?.message}</p>{/if}
-		<fieldset class="stack">
-			<legend>{w.kind}</legend>
-			<label class="choice"><input type="radio" name="kind" value="named" bind:group={kind} />{w.named}</label>
-			<label class="choice"><input type="radio" name="kind" value="shareable" bind:group={kind} />{w.shareable}</label>
-		</fieldset>
-		{#if kind === 'named'}
-			<Field label={t.auth.email} id="invite-email" name="email" type="email" required value={refusedIn('invite')?.values?.email ?? ''} />
-			<label class="choice"><input type="checkbox" name="grantsAdmin" />{w.grantsAdmin}</label>
-		{:else}
-			<Field label={w.maxUses} id="max-uses" name="maxUses" type="number" min={1} max={1000} required value={refusedIn('invite')?.values?.maxUses ?? '30'} />
-		{/if}
-		<Field label={t.auth.language} id="invite-language">
-			{#snippet children({ id })}
-				<select {id} name="language" value={refusedIn('invite')?.values?.language ?? data.lang}>
-					<option value="en" lang="en">English</option>
-					<option value="nl" lang="nl">Nederlands</option>
-				</select>
-			{/snippet}
-		</Field>
-		<Field label={w.validDays} id="valid-days" name="validDays" type="number" min={1} max={90} required value={refusedIn('invite')?.values?.validDays ?? '14'} />
-		<div><Button disabled={s.pending}>{w.createSubmit}</Button></div>
+		{#key invitesMade}
+			<fieldset class="stack">
+				<legend>{w.kind}</legend>
+				<label class="choice"><input type="radio" name="kind" value="named" bind:group={kind} />{w.named}</label>
+				<label class="choice"><input type="radio" name="kind" value="shareable" bind:group={kind} />{w.shareable}</label>
+			</fieldset>
+			{#if kind === 'named'}
+				<Field label={t.auth.email} id="invite-email" name="email" type="email" required value={refusedIn('invite')?.values?.email ?? ''} />
+				<label class="choice"><input type="checkbox" name="grantsAdmin" />{w.grantsAdmin}</label>
+			{:else}
+				<Field label={w.maxUses} id="max-uses" name="maxUses" type="number" min={1} max={1000} required value={refusedIn('invite')?.values?.maxUses ?? '30'} />
+			{/if}
+			<Field label={t.auth.language} id="invite-language">
+				{#snippet children({ id })}
+					<select {id} name="language" value={refusedIn('invite')?.values?.language ?? data.lang}>
+						<option value="en" lang="en">English</option>
+						<option value="nl" lang="nl">Nederlands</option>
+					</select>
+				{/snippet}
+			</Field>
+			<Field label={w.validDays} id="valid-days" name="validDays" type="number" min={1} max={90} required value={refusedIn('invite')?.values?.validDays ?? '14'} />
+		{/key}
+		<div><Button disabled={inviteForm.pending}>{w.createSubmit}</Button></div>
 	</form>
 
 	<section class="stack">
