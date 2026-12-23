@@ -52,11 +52,12 @@ time zone. `200` returns the same body as `GET`. If the request is rejected, the
 ### `GET /api/me/calendars/{calendarId}/notifications`
 
 ```json
-{ "notify": true, "label": "Minor robotics", "name": "Minor robotics" }
+{ "notify": true, "label": "Minor robotics", "name": "Minor robotics", "defaultName": "Hogeschool Inholland - Rooster - ALTI26VT4ES1" }
 ```
 
-`name` is what emails show: the `label`, else the feed's calendar name, else the calendar's host. `404` if the
-subscriber has no subscription to the calendar.
+`name` is what emails show: the `label`, else the feed's calendar name, else the calendar's host. `defaultName` is
+the same without the label: what emails show once the label is cleared (added by 016). `404` if the subscriber has no
+subscription to the calendar.
 
 ### `PUT /api/me/calendars/{calendarId}/notifications`
 

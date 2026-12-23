@@ -2,7 +2,7 @@ import { api, must } from '#lib/server/api.ts';
 import { field, refuse } from '#lib/server/actions.ts';
 import { calendarId } from '#lib/server/calendar.ts';
 
-export type Settings = { notify: boolean; label: string | null; name: string };
+export type Settings = { notify: boolean; label: string | null; name: string; defaultName: string };
 
 // Opening this page changes nothing (FR-014): emails link here, and only the Save button acts.
 export const load = async (event) =>

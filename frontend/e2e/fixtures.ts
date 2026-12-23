@@ -132,7 +132,12 @@ export const filter: Filter = {
 	values: { activityType: ['lesson', 'holiday'], group: ['1A'], room: ['Room 1.01'], teacher: ['T. Teacher'] }
 };
 
-export const calendarNotifications: CalendarNotifications = { notify: true, label: null, name: 'Class 1A' };
+export const calendarNotifications: CalendarNotifications = {
+	notify: true,
+	label: 'Minor robotics',
+	name: 'Minor robotics',
+	defaultName: 'Class 1A'
+};
 
 export const channels: Channel[] = [
 	{ id: 1, type: 'email', target: 'admin@example.com', status: 'active', failureReason: null, lastMessageAt: '2026-11-15T08:00:00Z', accountAddress: true },

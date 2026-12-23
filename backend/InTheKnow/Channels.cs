@@ -16,7 +16,8 @@ sealed record ChannelRow(long Id, long Subscriber, string Type, string Target, s
 // Error is the contracts/api.md `reason`; "not_found" means 404. Channel is also set with channel_not_active (US7-2).
 sealed record ChannelResult(ChannelRow? Channel, string? Error);
 
-sealed record SubscriptionNotifications(bool Notify, string? Label, string Name);
+// Name is what emails show; DefaultName is what they show without a label.
+sealed record SubscriptionNotifications(bool Notify, string? Label, string Name, string DefaultName);
 
 sealed record NotificationSettings(string Language, string? TimeZone, string EffectiveTimeZone);
 
@@ -264,7 +265,7 @@ sealed partial class Channels(NpgsqlDataSource db, IEnumerable<IChannelType> typ
     public async Task<SubscriptionNotifications?> GetSubscriptionAsync(long subscriber, long calendarId, CancellationToken ct)
     {
         await using var cmd = db.CreateCommand("""
-            SELECT coalesce(ss.notify, true), ss.label, coalesce(ss.label, c.feed_name, c.host)
+            SELECT coalesce(ss.notify, true), ss.label, coalesce(ss.label, c.feed_name, c.host), coalesce(c.feed_name, c.host)
             FROM subscription s JOIN calendar c ON c.id = s.calendar_id
             LEFT JOIN subscription_setting ss ON ss.calendar_id = s.calendar_id AND ss.subscriber = s.subscriber
             WHERE s.subscriber = $1 AND s.calendar_id = $2
@@ -272,7 +273,7 @@ sealed partial class Channels(NpgsqlDataSource db, IEnumerable<IChannelType> typ
         cmd.Parameters.Add(new() { Value = subscriber });
         cmd.Parameters.Add(new() { Value = calendarId });
         await using var r = await cmd.ExecuteReaderAsync(ct);
-        return await r.ReadAsync(ct) ? new(r.GetBoolean(0), r.IsDBNull(1) ? null : r.GetString(1), r.GetString(2)) : null;
+        return await r.ReadAsync(ct) ? new(r.GetBoolean(0), r.IsDBNull(1) ? null : r.GetString(1), r.GetString(2), r.GetString(3)) : null;
     }
 
     // Body { notify?, label? } (contracts/api.md); a missing field keeps its value, a null label clears it.
