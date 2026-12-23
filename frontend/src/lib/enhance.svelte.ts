@@ -17,8 +17,9 @@ export function isStepUp(result: ActionResult): boolean {
  * The shared callback for `enhance`: `pending` while a submission is in flight (FR-044). On a step-up refusal it keeps
  * the form as it is and opens the step-up dialog; `resubmit()` then sends the same form again (FR-020). With `notice`,
  * a redirect to `notice.at` shows that notice there (not, say, a redirect to sign-in after the session ended).
+ * A form that edits stored values needs `reset: false`: a reset would empty its fields after a save (017).
  */
-export function submitter(opts: { onResult?: (r: ActionResult) => void; notice?: { at: string; text: () => string } } = {}) {
+export function submitter(opts: { reset?: false; onResult?: (r: ActionResult) => void; notice?: { at: string; text: () => string } } = {}) {
 	let pending = $state(false);
 	let stepUpOpen = $state(false);
 	let last: { form: HTMLFormElement; submitter: HTMLElement | null } | null = null;
@@ -35,7 +36,7 @@ export function submitter(opts: { onResult?: (r: ActionResult) => void; notice?:
 				// The same navigation as update() does, with a notice for the page it lands on (root layout).
 				await goto(result.location, { refreshAll: true, state: { notice: opts.notice.text() } });
 			} else {
-				await update();
+				await update({ reset: opts.reset });
 			}
 			pending = false;
 			// The button was disabled while pending, which drops keyboard focus to the page (FR-043, FR-044). Give it

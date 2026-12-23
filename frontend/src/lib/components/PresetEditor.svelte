@@ -22,7 +22,7 @@
 	// Edit a preset's name and rules (US3-6, FR-038). `followers` is shown only for personal presets.
 	let { preset, form, showFollowers }: { preset: Preset; form: unknown; showFollowers: boolean } = $props();
 	const t = $derived(dicts[page.data.lang]);
-	const save = submitter();
+	const save = submitter({ reset: false });
 	// Deleting goes back to the list: /presets or /admin/presets.
 	const remove = submitter({ notice: { at: page.url.pathname.replace(/\/[^/]+$/, ''), text: () => t.presets.deleted } });
 	const r = $derived(refusal(form));

@@ -13,8 +13,8 @@
 	const r = $derived(refusal(form));
 	const refusedIn = (name: string) => (r?.values?.form === name ? r : null);
 	const saved = $derived(form && 'saved' in form ? form.saved : null);
-	const rulesForm = submitter();
-	const presetForm = submitter();
+	const rulesForm = submitter({ reset: false });
+	const presetForm = submitter({ reset: false });
 	const asPresetForm = submitter();
 </script>
 
