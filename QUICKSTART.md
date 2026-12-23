@@ -89,7 +89,8 @@ docker compose --profile app up -d --build
   `docker compose --profile app exec api dotnet InTheKnow.dll make-admin you@example.nl`
 - It runs the code of your checkout. Run the command again after a change or after switching branches.
 - It uses the same database as local development, and the API updates that database's schema at startup.
-- Unsubscribe links in emails don't work here, because the API isn't reachable from outside the containers.
+- Confirm and unsubscribe links in emails open the API directly, at http://localhost:5001. On a server, the proxy sends
+  them there.
 - Stop it, and keep the data: `docker compose --profile app stop`.
 
 ## Run the checks
