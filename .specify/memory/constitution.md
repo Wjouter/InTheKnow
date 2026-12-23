@@ -43,7 +43,7 @@ leak, and defaults are what actually ships.
 - InTheKnow is a web application (browser frontend plus server/API).
 - The project is licensed GPL-3.0; every dependency MUST have a GPL-3.0-compatible license.
 - App dependencies (NuGet and npm packages) MUST be pinned via a lockfile committed to the
-  repository. Container base images MAY track a major-version tag (e.g. `aspnet:10.0`) so
+  repository. Container base images MAY track a major-version tag (e.g. `aspnet:11.0`) so
   OS and runtime security patches land on each build; the published image is the immutable
   record of what shipped.
 - Backend: .NET (C#), exposing the server/API.
@@ -74,4 +74,4 @@ leak, and defaults are what actually ships.
 - Compliance is checked at each plan's Constitution Check gate and when reviewing a feature
   before merge; unjustified violations block the feature.
 
-**Version**: 1.3.0 | **Ratified**: 2026-09-24 | **Last Amended**: 2026-10-20
+**Version**: 1.3.1 | **Ratified**: 2026-09-24 | **Last Amended**: 2026-12-23

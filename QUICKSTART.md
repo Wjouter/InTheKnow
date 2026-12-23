@@ -6,7 +6,7 @@ SvelteKit frontend on port 5173. Deploying behind a reverse proxy is covered in 
 
 ## You need
 
-- The [.NET 10 SDK](https://dotnet.microsoft.com/download)
+- The [.NET 11 SDK](https://dotnet.microsoft.com/download)
 - [Node](https://nodejs.org) 24 or later, with npm
 - Docker (or Podman) with Compose
 
