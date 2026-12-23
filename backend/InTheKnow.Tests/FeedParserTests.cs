@@ -101,6 +101,16 @@ public class FeedParserTests
         Assert.Equal("sha256:" + FeedParser.Sha256Hex(uid), key);
     }
 
+    // 014 research R3: Ical.Net before 5.2.4 read an escaped backslash followed by an n as a line break.
+    [Fact]
+    public void EscapedBackslash()
+    {
+        const string ics = "BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nUID:b@test\nDTSTART:20260901T000000Z\n" +
+            @"SUMMARY:C:\\new" + "\n" + @"DESCRIPTION:one\ntwo" + "\nEND:VEVENT\nEND:VCALENDAR\n";
+        var e = Parse(ics)["b@test"];
+        Assert.Equal((@"C:\new", "one\ntwo"), (e.Name, e.Description));
+    }
+
     // 003 research R12: the feed's calendar name.
     [Fact]
     public void FeedName()

@@ -23,7 +23,7 @@ This project is tailored for use with Semestry MyTimetables (the scheduling soft
 
 New here? [QUICKSTART.md](QUICKSTART.md) walks through a local development setup step by step.
 
-Needs the .NET 10 SDK and Docker (or Podman) with Compose.
+Needs the .NET 11 SDK and Docker (or Podman) with Compose.
 
 ```bash
 docker compose up -d db
