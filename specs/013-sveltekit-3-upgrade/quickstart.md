@@ -30,7 +30,7 @@ proxy of DEPLOY.md with an existing `.env`.
 
 | # | Do | Expect | Covers |
 |---|---|---|---|
-| 1 | On the old version, sign in, choose Dutch and dark. Leave a page open. Switch to the new image | The stack is healthy; the open page works at the next click; still signed in, Dutch and dark | US1-8, US2-1, FR-002 |
+| 1 | On the old version, sign in, choose Dutch and dark. Leave a page open. Switch to the new image | The stack is healthy; still signed in, Dutch and dark. The page left open works after a reload (see the note) | US1-8, US2-1, FR-002 |
 | 2 | Sign out and in again, with a code if the account has 2FA | Works | US1 |
 | 3 | Open a change, close the card, open another | As before | US1-1 |
 | 4 | Change the password more than 10 minutes after signing in | The password is asked for, then the change completes | US1-4 |
@@ -39,5 +39,9 @@ proxy of DEPLOY.md with an existing `.env`.
 | 7 | Stop the API and open a page; start it again | The "unavailable" page, then a working one | US1-7 |
 | 8 | Read the web log of steps 1 to 7 | Only the lines of [contracts/server.md](./contracts/server.md), without personal data | US2-3, US2-4 |
 | 9 | Go back to the old image | Still signed in, everything works | US2-5 |
+
+Note on step 1: pressing a change in a tab left open from the old version changes the address but shows no card, until a
+reload. Its script asks for a file that the new image no longer has. Every release of the SvelteKit 2 version did this,
+also without this upgrade. A page loaded from the new version opens the full history page instead.
 
 After the merge, close Dependabot pull request 35 if GitHub did not do it (US3-4).

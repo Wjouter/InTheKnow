@@ -102,8 +102,8 @@ that protect US1 are Phase 2, the upgrade is Phase 3 (US1), and US2 and US3 chec
 
 ## Phase 6: Polish
 
-- [ ] T021 Search the diff for real addresses and domains (constitution, principle II), then open a pull request and see CI pass
-- [ ] T022 By hand, before the release: the walk with the real backend and the rollback of `quickstart.md`
+- [X] T021 Search the diff for real addresses and domains (constitution, principle II), then open a pull request and see CI pass
+- [X] T022 By hand, before the release: the walk with the real backend and the rollback of `quickstart.md`
 
 ---
 
