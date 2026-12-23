@@ -29,7 +29,7 @@
 	</AuthPanel>
 {:else}
 	<AuthPanel title={t.reset.title} intro={t.reset.intro}>
-		<form method="POST" use:enhance={s.enhance} class="stack">
+		<form method="POST" {@attach enhance(s.enhance)} class="stack">
 			{#if formError(form, ...passwordReasons)}<p class="notice error" role="alert">{formError(form, ...passwordReasons)}</p>{/if}
 			<Field
 				label={t.auth.newPassword}

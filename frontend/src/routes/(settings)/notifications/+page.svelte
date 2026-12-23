@@ -38,7 +38,7 @@
 				{#if c.lastMessage}<p class="muted">{w.lastMessage(c.lastMessage)}</p>{/if}
 				<div class="row">
 					{#each c.actions.filter((a) => a !== 'remove') as action (action)}
-						<form method="POST" action="?/{action}" use:enhance={s.enhance}>
+						<form method="POST" action="?/{action}" {@attach enhance(s.enhance)}>
 							<input type="hidden" name="channelId" value={String(c.id)} />
 							<Button size="sm" variant="secondary" disabled={s.pending}>{w.actions[action]}</Button>
 						</form>
@@ -64,7 +64,7 @@
 	</ul>
 
 	{#if data.emailAvailable}
-		<form method="POST" action="?/add" use:enhance={s.enhance} class="section">
+		<form method="POST" action="?/add" {@attach enhance(s.enhance)} class="section">
 			<h3>{w.add}</h3>
 			<Field
 				label={w.address}

@@ -269,3 +269,119 @@ test('a form from another site is refused (US2-2)', async ({ request, baseURL })
 	expect((await post({ 'Sec-Fetch-Site': 'same-origin', Origin: 'null' })).status()).toBe(303);
 	expect((await post({ Origin: baseURL! })).status()).toBe(303);
 });
+
+test.describe('forms sent by script (015 US1)', () => {
+	/** Counts the form posts to `action` on this page. */
+	const posts = (page: Page, action: string) => {
+		const seen: string[] = [];
+		page.on('request', (r) => {
+			if (r.method() === 'POST' && r.url().endsWith(`?/${action}`)) seen.push(r.postData() ?? '');
+		});
+		return seen;
+	};
+
+	test('saving sends one request, without a page load, and keeps focus on the button (015 US1-1)', async ({ page, context, baseURL }) => {
+		await signIn(context, baseURL);
+		await open(page, '/settings/preferences');
+		const sent = posts(page, 'save');
+		await page.evaluate(() => ((window as { samePage?: boolean }).samePage = true));
+		let answer = () => {};
+		const held = new Promise<void>((resolve) => (answer = resolve));
+		await page.route('**/settings/preferences?/save', async (route) => {
+			await held;
+			await route.continue();
+		});
+		const save = page.getByRole('button', { name: en.save, exact: true });
+		await save.focus();
+		await page.keyboard.press('Enter');
+		await expect(save).toBeDisabled();
+		answer();
+		await expect(toast(page, en.saved)).toBeVisible();
+		await expect(save).toBeEnabled();
+		await expect(save).toBeFocused();
+		expect(sent).toHaveLength(1);
+		expect(await page.evaluate(() => (window as { samePage?: boolean }).samePage)).toBe(true);
+	});
+
+	test('a preset that calendars follow is saved after a confirmation (015 US1-3)', async ({ page, context, baseURL }) => {
+		await signIn(context, baseURL);
+		await open(page, '/presets/3');
+		const sent = posts(page, 'save');
+		const name = page.getByLabel(en.presets.name, { exact: true });
+		await name.fill('Renamed');
+
+		await name.press('Enter');
+		await expect(card(page)).toContainText(en.presets.saveBody(2));
+		await card(page).getByRole('button', { name: en.cancel }).click();
+		await expect(card(page)).toHaveCount(0);
+		await expect(name).toHaveValue('Renamed');
+		expect(sent).toHaveLength(0);
+
+		// After a save the next one asks again.
+		for (const n of [1, 2]) {
+			await name.fill(`Renamed ${n}`);
+			await page.getByRole('button', { name: en.presets.save }).click();
+			await card(page).getByRole('button', { name: en.presets.save }).click();
+			await expect(card(page)).toHaveCount(0);
+			await expect.poll(() => sent.length).toBe(n);
+			await expect(page.getByRole('button', { name: en.presets.save })).toBeEnabled();
+		}
+		expect(sent[1]).toContain('Renamed+2');
+	});
+
+	test('a confirmation dialog sends nothing on Cancel and one request on confirm (015 US1-2)', async ({ page, context, baseURL }) => {
+		await signIn(context, baseURL);
+		await open(page, '/presets/1');
+		const sent = posts(page, 'delete');
+		const ask = page.getByRole('button', { name: en.presets.delete });
+		await ask.click();
+		await card(page).getByRole('button', { name: en.cancel }).click();
+		await expect(card(page)).toHaveCount(0);
+		expect(sent).toHaveLength(0);
+
+		await ask.click();
+		await card(page).getByRole('button', { name: en.presets.deleteConfirm }).click();
+		await expect(page).toHaveURL('/presets');
+		await expect(toast(page, en.presets.deleted)).toBeVisible();
+		expect(sent).toHaveLength(1);
+	});
+});
+
+test.describe('rule editor (015 US1-5)', () => {
+	const e = en.rules.editor;
+	const rule = (page: Page, n: number) => page.getByRole('region', { name: e.rule(n), exact: true });
+	const saved = async (page: Page) => JSON.parse(await page.locator('input[name="rules"]').inputValue());
+	const [hideHoliday, lowHistory] = f.filter.rules;
+
+	test('numbers, labels and the saved rules follow a move, an added and a removed rule', async ({ page, context, baseURL }) => {
+		await signIn(context, baseURL);
+		await open(page, '/calendars/1/filter');
+		await rule(page, 1).getByRole('button', { name: `${e.moveDown}: ${e.rule(1)}` }).click();
+		expect(await saved(page)).toEqual([lowHistory, hideHoliday]);
+		await expect(rule(page, 2).getByRole('button', { name: `${e.moveUp}: ${e.rule(2)}` })).toBeFocused();
+
+		// The label and the list of values belong to the moved rule.
+		await rule(page, 2).getByLabel(e.activityType, { exact: true }).last().fill('lesson');
+		await page.keyboard.press('Enter');
+		const both = { outcome: 'hide', when: { activityType: ['holiday', 'lesson'] } };
+		expect(await saved(page)).toEqual([lowHistory, both]);
+
+		await page.getByRole('button', { name: e.addRule }).click();
+		await expect(rule(page, 3)).toBeVisible();
+		await rule(page, 1).getByRole('button', { name: `${e.removeRule}: ${e.rule(1)}` }).click();
+		await expect(rule(page, 3)).toHaveCount(0);
+		await expect(rule(page, 1).getByRole('button', { name: e.removeValue('lesson') })).toBeVisible();
+		expect(await saved(page)).toEqual([both, { outcome: 'hide', when: {} }]);
+	});
+
+	test('a refused rule is marked, and only that one', async ({ page, context, baseURL }) => {
+		await signIn(context, baseURL, 'badrule-1');
+		await open(page, '/calendars/1/filter');
+		await page.getByRole('button', { name: en.filter.saveRules }).click();
+		await expect(rule(page, 2).getByRole('alert')).toHaveText(en.reasons.invalid_rules);
+		await expect(rule(page, 1).getByRole('alert')).toHaveCount(0);
+		const edge = (n: number) => rule(page, n).evaluate((el) => getComputedStyle(el).boxShadow);
+		expect(await edge(2)).toContain('2px');
+		expect(await edge(1)).not.toContain('2px');
+	});
+});

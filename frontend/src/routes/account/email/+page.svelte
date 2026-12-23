@@ -26,7 +26,7 @@
 	</AuthPanel>
 {:else}
 	<AuthPanel title={t.emailChange.title} intro={t.emailChange.intro}>
-		<form method="POST" use:enhance={s.enhance}>
+		<form method="POST" {@attach enhance(s.enhance)}>
 			<Button disabled={s.pending}>{t.emailChange.submit}</Button>
 		</form>
 	</AuthPanel>

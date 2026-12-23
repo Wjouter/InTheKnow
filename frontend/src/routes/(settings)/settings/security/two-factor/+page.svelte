@@ -47,7 +47,7 @@
 				<p class="secret">{grouped(setup.secret)}</p>
 			</li>
 			<li>
-				<form method="POST" action="?/enable" use:enhance={s.enhance} class="stack">
+				<form method="POST" action="?/enable" {@attach enhance(s.enhance)} class="stack">
 					<Field
 						label={w.code}
 						id="code"
@@ -64,7 +64,7 @@
 	{:else}
 		<p>{w.intro}</p>
 		{#if r}<p class="notice error" role="alert">{r.message}</p>{/if}
-		<form method="POST" action="?/start" use:enhance={s.enhance}>
+		<form method="POST" action="?/start" {@attach enhance(s.enhance)}>
 			<Button disabled={s.pending}>{w.start}</Button>
 		</form>
 	{/if}

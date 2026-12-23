@@ -15,7 +15,7 @@
 <svelte:head><title>{t.code.title} · InTheKnow</title></svelte:head>
 
 <AuthPanel title={t.code.title} intro={t.code.intro}>
-	<form method="POST" use:enhance={s.enhance} class="stack">
+	<form method="POST" {@attach enhance(s.enhance)} class="stack">
 		{#if formError(form, 'code_invalid')}<p class="notice error" role="alert">{formError(form, 'code_invalid')}</p>{/if}
 		<Field
 			label={t.code.label}

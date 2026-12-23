@@ -15,7 +15,7 @@
 <nav aria-label={t.nav.label}>
 	<ul>
 		{#each items as item (item.href)}
-			{@const Icon = icons[item.icon]}
+			{const Icon = $derived(icons[item.icon])}
 			<li>
 				<a href={item.href} aria-current={item.active(page.url.pathname) ? 'page' : undefined}>
 					<Icon size={24} aria-hidden="true" />{item.label}

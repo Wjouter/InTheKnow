@@ -32,7 +32,7 @@
 	</AuthPanel>
 {:else}
 	<AuthPanel {title} {intro}>
-		<form method="POST" use:enhance={s.enhance} class="stack">
+		<form method="POST" {@attach enhance(s.enhance)} class="stack">
 			{#if r}<p class="notice error" role="alert">{r.message}</p>{/if}
 			<Field label={t.auth.email} id="email" name="email" type="email" autocomplete="email" required value={r?.values?.email ?? ''} />
 			{#if botCheck}<BotCheck bind:this={bot} {...botCheck} />{/if}

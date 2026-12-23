@@ -16,7 +16,7 @@
 	<span>{t.auth.rulesTitle}</span>
 	<ul>
 		{#each rules as rule (rule.reason)}
-			<li class:broken={rule.reason === reason}>
+			<li class={{ broken: rule.reason === reason }}>
 				{rule.text}{#if rule.reason === reason}<span class="visually-hidden"> ({t.auth.ruleBroken})</span>{/if}
 			</li>
 		{/each}

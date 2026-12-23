@@ -21,7 +21,7 @@
 	} = $props();
 </script>
 
-<div class="switch" class:disabled>
+<div class={['switch', { disabled }]}>
 	<label for={id}>
 		<span class="label">{label}</span>
 		{#if description}<span class="description" id="{id}-description">{description}</span>{/if}

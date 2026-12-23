@@ -26,7 +26,7 @@
 	const quiet = $derived(group.items.every((i) => i.outcome !== 'normal'));
 </script>
 
-<a class="change {group.tone}" href={group.href} onclick={onopen} class:quiet class:hidden={group.items.every((i) => i.outcome === 'hidden')}>
+<a class={['change', group.tone, { quiet, hidden: group.items.every((i) => i.outcome === 'hidden') }]} href={group.href} onclick={onopen}>
 	<span class="icon" aria-hidden="true"><GroupIcon size={20} /></span>
 	<div class="body">
 		<div class="head">

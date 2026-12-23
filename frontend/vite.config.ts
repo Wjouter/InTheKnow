@@ -35,6 +35,8 @@ export default defineConfig(({ mode }) => ({
 			csrf: { trustedOrigins: ['*'] }
 		})
 	],
+	// Fonts stay separate files: `font-src 'self'` blocks fonts inside the stylesheet (015 research R3).
+	build: { assetsInlineLimit: (file) => (file.includes('.woff') ? false : undefined) },
 	define: { __VERSION__: JSON.stringify(loadEnv(mode, '.', 'INTHEKNOW_').INTHEKNOW_VERSION || 'dev') },
 	test: {
 		environment: 'node',

@@ -50,7 +50,7 @@
 						· {c.lastChecked ? `${t.calendars.lastChecked} ${c.lastChecked}` : t.calendars.states.notChecked}
 						· {t.calendars.nextCheck} {c.nextCheck}
 					</p>
-					<form method="POST" action="?/check" use:enhance={s.enhance}>
+					<form method="POST" action="?/check" {@attach enhance(s.enhance)}>
 						<input type="hidden" name="calendarId" value={String(c.id)} />
 						<Button size="sm" variant="secondary" disabled={s.pending}>{w.checkNow}</Button>
 					</form>

@@ -27,7 +27,7 @@
 	</AuthPanel>
 {:else}
 	<AuthPanel title={t.confirm.title} intro={t.confirm.intro}>
-		<form method="POST" use:enhance={s.enhance} class="stack">
+		<form method="POST" {@attach enhance(s.enhance)} class="stack">
 			{#if r && r.reason !== 'password_incorrect'}<p class="notice error" role="alert">{r.message}</p>{/if}
 			<Field
 				label={t.auth.password}

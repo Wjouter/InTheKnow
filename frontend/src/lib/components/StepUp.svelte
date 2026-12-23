@@ -36,7 +36,7 @@
 </script>
 
 <Dialog bind:open title={t.stepUp.title}>
-	<form method="POST" action="?/reauthenticate" use:enhance={submit} bind:this={formEl} class="stack">
+	<form method="POST" action="?/reauthenticate" {@attach enhance(submit)} bind:this={formEl} class="stack">
 		<p>{t.stepUp.intro}</p>
 		{#if message}<p class="notice error" role="alert">{message}</p>{/if}
 		<Field label={t.auth.password} id="step-up-password" name="password" type="password" autocomplete="current-password" required />

@@ -4,7 +4,7 @@
 	let { overline, title, href, children }: { overline?: string; title?: string; href?: string; children?: Snippet } = $props();
 </script>
 
-<article class="card" class:link={href}>
+<article class={['card', { link: href }]}>
 	{#if overline}<div class="overline">{overline}</div>{/if}
 	{#if title}
 		<h3>{#if href}<a {href}>{title}</a>{:else}{title}{/if}</h3>

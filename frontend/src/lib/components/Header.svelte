@@ -14,7 +14,7 @@
 	const other = $derived(page.data.lang === 'en' ? { lang: 'nl', label: 'Nederlands' } : { lang: 'en', label: 'English' });
 </script>
 
-<header class:visitor={!me}>
+<header class={{ visitor: !me }}>
 	<div class="inner">
 		<a class="wordmark" href="/" aria-label={t.wordmarkLabel}>InThe<span>Know</span></a>
 		{#if me}

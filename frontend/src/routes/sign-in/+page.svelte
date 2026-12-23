@@ -19,7 +19,7 @@
 
 <AuthPanel title={t.signIn.title} intro={t.signIn.intro}>
 	{#if data.expired}<p class="notice warning">{t.signIn.expired}</p>{/if}
-	<form method="POST" use:enhance={s.enhance} class="stack">
+	<form method="POST" {@attach enhance(s.enhance)} class="stack">
 		{#if r}
 			<div class="notice error" role="alert">
 				<p>{r.message}</p>
