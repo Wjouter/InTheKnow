@@ -127,18 +127,18 @@ public class ChannelsTests
         Task<(SubscriptionNotifications? Value, string? Error)> Set(string json) =>
             f.Channels.SetSubscriptionAsync(f.S1, calendar, JsonNode.Parse(json)!.AsObject(), Ct);
 
-        Assert.Equal(new SubscriptionNotifications(true, null, "a.example"), await Get());
+        Assert.Equal(new SubscriptionNotifications(true, null, "a.example", "a.example"), await Get());
         await f.Db.ExecAsync("UPDATE calendar SET feed_name = 'Feed' WHERE id = $1", calendar);
         Assert.Equal("Feed", (await Get())!.Name);
-        Assert.Equal(new SubscriptionNotifications(true, "Mine", "Mine"), (await Set("""{"label":"Mine"}""")).Value);
+        Assert.Equal(new SubscriptionNotifications(true, "Mine", "Mine", "Feed"), (await Set("""{"label":"Mine"}""")).Value);
         foreach (var bad in new[] { "\"\"", $"\"{new string('x', 101)}\"", "\"a\\nb\"", "5" })
             Assert.Equal("invalid_label", (await Set($$"""{"label":{{bad}}}""")).Error);
         Assert.Equal("Mine", (await Get())!.Label);
         Assert.Equal(new string('x', 100), (await Set($$"""{"label":"{{new string('x', 100)}}"}""")).Value!.Label);
-        Assert.Equal(new SubscriptionNotifications(true, null, "Feed"), (await Set("""{"label":null}""")).Value);
+        Assert.Equal(new SubscriptionNotifications(true, null, "Feed", "Feed"), (await Set("""{"label":null}""")).Value);
         Assert.Equal("empty_body", (await Set("{}")).Error);
         Assert.Equal("invalid_notify", (await Set("""{"notify":"yes"}""")).Error);
-        Assert.Equal(new SubscriptionNotifications(false, null, "Feed"), (await Set("""{"notify":false}""")).Value);
+        Assert.Equal(new SubscriptionNotifications(false, null, "Feed", "Feed"), (await Set("""{"notify":false}""")).Value);
         Assert.Equal("not_found", (await f.Channels.SetSubscriptionAsync(f.S2, calendar, new JsonObject { ["label"] = "x" }, Ct)).Error);
         Assert.Null(await f.Channels.GetSubscriptionAsync(f.S2, calendar, Ct));
     }

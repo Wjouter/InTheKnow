@@ -16,6 +16,8 @@ services:
     ports:
       - "1025:1025"
       - "8025:8025"
+      # The api service below, which shares this network: the links in emails open its public pages (016 research R2).
+      - "127.0.0.1:5001:8080"
 
   # The whole app in containers, to try it out without the .NET SDK or Node: docker compose --profile app up -d --build
   # (QUICKSTART.md). Without the profile only db and mailpit start. For production see deploy/compose.yaml.
@@ -33,7 +35,7 @@ services:
       InTheKnow__Notifications__Email__Port: "1025"
       InTheKnow__Notifications__Email__StartTls: "false"
       InTheKnow__Notifications__Email__FromAddress: intheknow@localhost
-      InTheKnow__Notifications__PublicBaseUrl: http://localhost:3000
+      InTheKnow__Notifications__PublicBaseUrl: http://localhost:5001
       InTheKnow__Notifications__FrontendBaseUrl: http://localhost:3000
     depends_on: [db, mailpit]
     # Stops when the database isn't ready yet; the next start works.

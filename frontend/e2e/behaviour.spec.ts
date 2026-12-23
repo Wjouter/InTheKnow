@@ -232,6 +232,13 @@ test.describe('error pages (US1-7)', () => {
 	}
 });
 
+test("the label's hint names the calendar's own name, not the label (016 US1-1)", async ({ page, context, baseURL }) => {
+	await signIn(context, baseURL);
+	await page.goto('/calendars/1/notifications');
+	await expect(page.getByLabel(en.calendarNotifications.label, { exact: true })).toHaveValue('Minor robotics');
+	await expect(page.getByText(en.calendarNotifications.labelHint('Class 1A'))).toBeVisible();
+});
+
 test.describe('without script (US1-9)', () => {
 	test.use({ javaScriptEnabled: false });
 
