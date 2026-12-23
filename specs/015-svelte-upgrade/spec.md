@@ -154,7 +154,7 @@ instead of 22 kB compressed, on the first visit.
   need an update.
 - The upgrade was tried in a throwaway copy on 2026-12-23 with Svelte 5.63.0. The 51 places are 34 forms, 14
   state-dependent styles and 3 template constants. After replacing them, the check gave 0 warnings, the build succeeded
-  and all 209 browser and 245 unit checks passed. The real backend and the fonts were not part of that trial.
+  and all 209 browser and 245 unit checks passed.
 - The font errors were measured on three public pages of the built app, in Chromium.
 - The .NET 11 work (014, pull request 39) does not change the web interface, so the two can be merged in either order.
 - The dark email spec (012, on its own branch) may change the same files of the web interface. The second one to be

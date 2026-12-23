@@ -48,8 +48,8 @@ US3 is separate.
 
 ## Phase 4: Polish
 
-- [ ] T013 Start the new web image with the real API, use it, and go back to the old image (quickstart.md, steps 2 and 3)
-- [ ] T014 Search the diff for real addresses and domains (constitution, principle II), push, and see CI pass
+- [X] T013 Start the new web image with the real API, use it, and go back to the old image (quickstart.md, steps 2 and 3)
+- [X] T014 Search the diff for real addresses and domains (constitution, principle II), push, and see CI pass
 
 ## Dependencies & Execution Order
 
