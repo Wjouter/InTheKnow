@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import type { Snippet } from 'svelte';
 	import Button from './Button.svelte';
 	import Dialog from './Dialog.svelte';
-	import { dicts } from '$lib/i18n';
+	import { dicts } from '#lib/i18n/index.ts';
 
 	// A destructive action behind a confirmation dialog (US2-10, US5-8, US8-4). The dialog's form posts the action.
 	let {

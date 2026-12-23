@@ -1,7 +1,7 @@
 import { redirect } from '@sveltejs/kit';
-import { safeNext } from '$lib/next';
-import { api, clearPending, setSession } from '$lib/server/api';
-import { field, refuse } from '$lib/server/actions';
+import { safeNext } from '#lib/next.ts';
+import { api, clearPending, setSession } from '#lib/server/api.ts';
+import { field, refuse } from '#lib/server/actions.ts';
 
 const expired = (url: URL) =>
 	`/sign-in?next=${encodeURIComponent(safeNext(url.searchParams.get('next'), url.origin))}&expired=code`;

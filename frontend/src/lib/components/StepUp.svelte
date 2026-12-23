@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { applyAction, enhance } from '$app/forms';
 	import { page } from '$app/state';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import Button from './Button.svelte';
 	import Dialog from './Dialog.svelte';
 	import Field from './Field.svelte';
-	import { dicts } from '$lib/i18n';
+	import { dicts } from '#lib/i18n/index.ts';
 
 	// Confirm it's you (FR-020, research R8): the password, plus a code when 2FA is on. On success the page's
 	// submitter sends the original form again, whose fields are still filled in.

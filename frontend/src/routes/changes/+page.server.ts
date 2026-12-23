@@ -1,4 +1,4 @@
-import { loadFeed } from '$lib/server/changes';
+import { loadFeed } from '#lib/server/changes.ts';
 
 export const load = async (event) => {
 	const q = event.url.searchParams;

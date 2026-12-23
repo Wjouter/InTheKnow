@@ -3,16 +3,16 @@
 	import '@fontsource/lato/700.css';
 	import '@fontsource/lato/900.css';
 	import '@fontsource/jetbrains-mono/600.css';
-	import '$lib/styles/tokens.css';
-	import '$lib/styles/base.css';
-	import Header from '$lib/components/Header.svelte';
-	import PhoneNav from '$lib/components/PhoneNav.svelte';
-	import Button from '$lib/components/Button.svelte';
-	import Toast from '$lib/components/Toast.svelte';
-	import { invalidateAll, replaceState } from '$app/navigation';
+	import '#lib/styles/tokens.css';
+	import '#lib/styles/base.css';
+	import Header from '#lib/components/Header.svelte';
+	import PhoneNav from '#lib/components/PhoneNav.svelte';
+	import Button from '#lib/components/Button.svelte';
+	import Toast from '#lib/components/Toast.svelte';
+	import { goto, refreshAll } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
-	import { dicts } from '$lib/i18n';
+	import { dicts } from '#lib/i18n/index.ts';
 
 	let { data, children } = $props();
 	const t = $derived(dicts[data.lang]);
@@ -28,7 +28,7 @@
 	onMount(() => {
 		if (typeof BroadcastChannel === 'undefined') return;
 		const channel = new BroadcastChannel('itk_theme');
-		channel.onmessage = () => invalidateAll();
+		channel.onmessage = () => refreshAll();
 		return () => channel.close();
 	});
 
@@ -38,7 +38,7 @@
 	$effect(() => {
 		if (!page.state.notice) return;
 		notice = { text: page.state.notice };
-		replaceState('', {});
+		goto('', { shallow: true, replace: true, state: {} });
 	});
 </script>
 

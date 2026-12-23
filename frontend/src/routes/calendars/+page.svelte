@@ -1,8 +1,8 @@
 <script lang="ts">
-	import AddCalendar from '$lib/components/AddCalendar.svelte';
-	import CalendarStatus from '$lib/components/CalendarStatus.svelte';
-	import PageIntro from '$lib/components/PageIntro.svelte';
-	import { dicts } from '$lib/i18n';
+	import AddCalendar from '#lib/components/AddCalendar.svelte';
+	import CalendarStatus from '#lib/components/CalendarStatus.svelte';
+	import PageIntro from '#lib/components/PageIntro.svelte';
+	import { dicts } from '#lib/i18n/index.ts';
 
 	let { data, form } = $props();
 	const t = $derived(dicts[data.lang]);

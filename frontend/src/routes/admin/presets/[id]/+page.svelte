@@ -1,6 +1,6 @@
 <script lang="ts">
-	import PresetEditor from '$lib/components/PresetEditor.svelte';
-	import { dicts } from '$lib/i18n';
+	import PresetEditor from '#lib/components/PresetEditor.svelte';
+	import { dicts } from '#lib/i18n/index.ts';
 
 	let { data, form } = $props();
 	const t = $derived(dicts[data.lang]);

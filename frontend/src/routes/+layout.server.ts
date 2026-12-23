@@ -1,4 +1,4 @@
-import { isPublic } from '$lib/paths';
+import { isPublic } from '#lib/paths.ts';
 import type { LayoutServerLoad } from './$types';
 
 // No error() here: an error in the root layout's load has no +error.svelte above it, and Kit would show the static

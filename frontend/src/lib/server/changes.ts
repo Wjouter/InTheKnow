@@ -1,8 +1,8 @@
 import type { RequestEvent } from '@sveltejs/kit';
-import { checkFailureMessage } from '$lib/codes';
-import type { Dict } from '$lib/i18n';
+import { checkFailureMessage } from '#lib/codes.ts';
+import type { Dict } from '#lib/i18n/index.ts';
 import { api, must } from './api';
-import type { Found } from '$lib/history';
+import type { Found } from '#lib/history.ts';
 import { formatter, type Formatter } from './format';
 
 // Change sentences, grouping and tones (research R11). Built on the server; components only print the strings.

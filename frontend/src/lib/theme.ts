@@ -1,5 +1,5 @@
 import type { Cookies } from '@sveltejs/kit';
-import { invalidateAll } from '$app/navigation';
+import { refreshAll } from '$app/navigation';
 
 // The theme chosen on this device (011 research R2 to R5). No cookie means "same as this device".
 
@@ -27,5 +27,5 @@ export async function setTheme(choice: 'light' | 'dark' | 'device') {
 		channel.postMessage(choice);
 		channel.close();
 	}
-	await invalidateAll();
+	await refreshAll();
 }

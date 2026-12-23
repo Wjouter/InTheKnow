@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import Button from '$lib/components/Button.svelte';
-	import Field from '$lib/components/Field.svelte';
-	import Toast from '$lib/components/Toast.svelte';
-	import { submitter } from '$lib/enhance.svelte';
-	import { dicts } from '$lib/i18n';
-	import { fieldError, formError, refusal } from '$lib/refusal';
-	import { setTheme } from '$lib/theme';
+	import Button from '#lib/components/Button.svelte';
+	import Field from '#lib/components/Field.svelte';
+	import Toast from '#lib/components/Toast.svelte';
+	import { submitter } from '#lib/enhance.svelte.ts';
+	import { dicts } from '#lib/i18n/index.ts';
+	import { fieldError, formError, refusal } from '#lib/refusal.ts';
+	import { setTheme } from '#lib/theme.ts';
 
 	let { data, form } = $props();
 	const t = $derived(dicts[data.lang]);

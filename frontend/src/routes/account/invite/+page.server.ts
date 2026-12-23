@@ -1,6 +1,6 @@
 import { redirect } from '@sveltejs/kit';
-import { api, setSession } from '$lib/server/api';
-import { field, raw, refuse } from '$lib/server/actions';
+import { api, setSession } from '#lib/server/api.ts';
+import { field, raw, refuse } from '#lib/server/actions.ts';
 
 export const load = ({ url }) => ({ hasToken: Boolean(url.searchParams.get('token')) });
 

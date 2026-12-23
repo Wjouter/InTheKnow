@@ -1,7 +1,7 @@
 import { redirect } from '@sveltejs/kit';
-import { safeNext } from '$lib/next';
-import { field } from '$lib/server/actions';
-import { storeTheme } from '$lib/theme';
+import { safeNext } from '#lib/next.ts';
+import { field } from '#lib/server/actions.ts';
+import { storeTheme } from '#lib/theme.ts';
 
 // The theme switch (011 contracts/theme.md). An endpoint, not a form action: the Preferences radio buttons sit inside
 // another form and post here with fetch (research R4).

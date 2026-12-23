@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dicts } from '$lib/i18n';
+import { dicts } from '#lib/i18n/index.ts';
 import type { Change } from './changes';
 import { formatter } from './format';
 import { build, entries, row, type HistoryData } from './history';

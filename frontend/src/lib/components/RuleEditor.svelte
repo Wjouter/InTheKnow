@@ -6,7 +6,7 @@
 	import { tick, untrack } from 'svelte';
 	import { page } from '$app/state';
 	import Button from './Button.svelte';
-	import { dicts } from '$lib/i18n';
+	import { dicts } from '#lib/i18n/index.ts';
 
 	// One editor for calendar filters, personal presets and global presets (research R14). The rules live in $state and
 	// go to the server as JSON in a hidden `rules` field of the enclosing form; the API validates them.

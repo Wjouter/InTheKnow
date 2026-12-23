@@ -1,5 +1,5 @@
 import { error, fail, redirect, type RequestEvent } from '@sveltejs/kit';
-import type { Refusal } from '$lib/refusal';
+import type { Refusal } from '#lib/refusal.ts';
 import { api, must } from './api';
 import { field, refuse } from './actions';
 import { editorRules, parseRules, ruleSentence, type Rule } from './rules';
@@ -24,7 +24,7 @@ export async function listPresets(event: RequestEvent, base: string) {
 export async function loadPreset(event: RequestEvent, base: string, scope: Preset['scope']) {
 	const id = /^[1-9]\d{0,17}$/.test(event.params.id ?? '') ? Number(event.params.id) : 0;
 	const preset = must(event, await api<{ items: Preset[] }>(event, 'GET', base)).items.find((p) => p.id === id && p.scope === scope);
-	if (!preset) error(404, { kind: 'notFound', message: event.locals.t.errors.notFoundTitle });
+	if (!preset) error(404, event.locals.t.errors.notFoundTitle, { kind: 'notFound' });
 	return {
 		id: preset.id,
 		name: preset.name,

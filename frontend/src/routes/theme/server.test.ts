@@ -1,6 +1,6 @@
 import { isRedirect } from '@sveltejs/kit';
 import { describe, expect, it } from 'vitest';
-import { fakeEvent } from '$lib/server/fake';
+import { fakeEvent } from '#lib/server/fake.ts';
 import { GET, POST } from './+server';
 
 // contracts/theme.md § POST /theme

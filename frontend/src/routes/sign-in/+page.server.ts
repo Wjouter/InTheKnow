@@ -1,7 +1,7 @@
 import { redirect } from '@sveltejs/kit';
-import { safeNext } from '$lib/next';
-import { api, setPending, setSession } from '$lib/server/api';
-import { botCheckValue, field, loadBotCheck, raw, refuse } from '$lib/server/actions';
+import { safeNext } from '#lib/next.ts';
+import { api, setPending, setSession } from '#lib/server/api.ts';
+import { botCheckValue, field, loadBotCheck, raw, refuse } from '#lib/server/actions.ts';
 
 export const load = async (event) => {
 	const next = safeNext(event.url.searchParams.get('next'), event.url.origin);

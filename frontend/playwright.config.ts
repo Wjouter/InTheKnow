@@ -9,7 +9,12 @@ export default defineConfig({
 	fullyParallel: true,
 	forbidOnly: !!process.env.CI,
 	reporter: process.env.CI ? 'github' : 'list',
-	use: { baseURL: `http://localhost:${appPort}`, ...devices['Desktop Chrome'] },
+	use: {
+		...devices['Desktop Chrome'],
+		baseURL: `http://localhost:${appPort}`,
+		// The proxy in front of the shipped server sets this; the server answers 500 without it.
+		extraHTTPHeaders: { 'X-Forwarded-For': '203.0.113.7' }
+	},
 	projects: [{ name: 'chromium' }],
 	webServer: [
 		{
@@ -20,9 +25,16 @@ export default defineConfig({
 			stdout: 'pipe'
 		},
 		{
-			command: `npm run build && npm run preview -- --port ${appPort} --strictPort`,
+			// The server that ships, with the settings of deploy/compose.yaml (013 research R6).
+			command: 'npm run build && node build',
 			port: appPort,
-			env: { API_URL: `http://localhost:${stubPort}` },
+			env: {
+				ORIGIN: `http://localhost:${appPort}`,
+				API_URL: `http://localhost:${stubPort}`,
+				ADDRESS_HEADER: 'X-Forwarded-For',
+				XFF_DEPTH: '1',
+				PORT: String(appPort)
+			},
 			reuseExistingServer: !process.env.CI,
 			timeout: 180_000
 		}

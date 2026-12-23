@@ -1,4 +1,4 @@
-import { createPreset, listPresets } from '$lib/server/presets';
+import { createPreset, listPresets } from '#lib/server/presets.ts';
 
 export const load = async (event) => ({ presets: await listPresets(event, '/api/admin/presets') });
 

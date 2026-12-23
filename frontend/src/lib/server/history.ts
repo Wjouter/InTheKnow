@@ -1,6 +1,6 @@
 import type { RequestEvent } from '@sveltejs/kit';
-import type { Dict } from '$lib/i18n';
-import { mildest, type CurrentDetails, type HistoryEntry, type HistoryPage, type HistoryRow } from '$lib/history';
+import type { Dict } from '#lib/i18n/index.ts';
+import { mildest, type CurrentDetails, type HistoryEntry, type HistoryPage, type HistoryRow } from '#lib/history.ts';
 import { api, must } from './api';
 import { describe, list, span, statusWord, text, typeWord, type Change } from './changes';
 import { formatter, type Formatter } from './format';

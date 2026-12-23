@@ -1,4 +1,4 @@
-import type { Dict } from '$lib/i18n';
+import type { Dict } from '#lib/i18n/index.ts';
 
 // The signed-in nav, shared by Header and PhoneNav.
 export function navItems(t: Dict, admin: boolean) {

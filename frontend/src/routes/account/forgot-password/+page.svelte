@@ -1,6 +1,6 @@
 <script lang="ts">
-	import EmailRequest from '$lib/components/EmailRequest.svelte';
-	import { dicts } from '$lib/i18n';
+	import EmailRequest from '#lib/components/EmailRequest.svelte';
+	import { dicts } from '#lib/i18n/index.ts';
 
 	let { data, form } = $props();
 	const t = $derived(dicts[data.lang]);

@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import AuthPanel from '$lib/components/AuthPanel.svelte';
-	import BotCheck from '$lib/components/BotCheck.svelte';
-	import Button from '$lib/components/Button.svelte';
-	import Field from '$lib/components/Field.svelte';
+	import AuthPanel from '#lib/components/AuthPanel.svelte';
+	import BotCheck from '#lib/components/BotCheck.svelte';
+	import Button from '#lib/components/Button.svelte';
+	import Field from '#lib/components/Field.svelte';
 	import { page } from '$app/state';
-	import { submitter } from '$lib/enhance.svelte';
-	import { dicts } from '$lib/i18n';
-	import { refusal } from '$lib/refusal';
-	import type { BotCheck as Provider } from '$lib/server/actions';
+	import { submitter } from '#lib/enhance.svelte.ts';
+	import { dicts } from '#lib/i18n/index.ts';
+	import { refusal } from '#lib/refusal.ts';
+	import type { BotCheck as Provider } from '#lib/server/actions.ts';
 
 	// The "send me an email" forms: a new confirmation link, or a password reset. One result for every address.
 	let {

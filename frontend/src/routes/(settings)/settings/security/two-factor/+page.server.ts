@@ -1,6 +1,6 @@
 import { renderSVG } from 'uqr';
-import { api, signedIn } from '$lib/server/api';
-import { field, refuse } from '$lib/server/actions';
+import { api, signedIn } from '#lib/server/api.ts';
+import { field, refuse } from '#lib/server/actions.ts';
 
 export const load = (event) => {
 	const me = signedIn(event);

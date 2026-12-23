@@ -1,11 +1,11 @@
 <script lang="ts">
-	import AddCalendar from '$lib/components/AddCalendar.svelte';
-	import AuthPanel from '$lib/components/AuthPanel.svelte';
-	import Button from '$lib/components/Button.svelte';
-	import CalendarStatus from '$lib/components/CalendarStatus.svelte';
-	import Feed from '$lib/components/Feed.svelte';
-	import PageIntro from '$lib/components/PageIntro.svelte';
-	import { dicts } from '$lib/i18n';
+	import AddCalendar from '#lib/components/AddCalendar.svelte';
+	import AuthPanel from '#lib/components/AuthPanel.svelte';
+	import Button from '#lib/components/Button.svelte';
+	import CalendarStatus from '#lib/components/CalendarStatus.svelte';
+	import Feed from '#lib/components/Feed.svelte';
+	import PageIntro from '#lib/components/PageIntro.svelte';
+	import { dicts } from '#lib/i18n/index.ts';
 
 	let { data, form } = $props();
 	const t = $derived(dicts[data.lang]);

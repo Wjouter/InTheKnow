@@ -1,10 +1,10 @@
 import { isRedirect } from '@sveltejs/kit';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fakeEvent } from '$lib/server/fake';
-import * as apiModule from '$lib/server/api';
+import { fakeEvent } from '#lib/server/fake.ts';
+import * as apiModule from '#lib/server/api.ts';
 import { actions, load } from './+page.server';
 
-vi.mock('$lib/server/api', () => ({ api: vi.fn() }));
+vi.mock('#lib/server/api.ts', () => ({ api: vi.fn() }));
 const api = vi.mocked(apiModule.api);
 
 beforeEach(() => vi.clearAllMocks());

@@ -3,8 +3,8 @@
 	import X from '@lucide/svelte/icons/x';
 	import { page } from '$app/state';
 	import History from './History.svelte';
-	import { dicts } from '$lib/i18n';
-	import { historyHref } from '$lib/history';
+	import { dicts } from '#lib/i18n/index.ts';
+	import { historyHref } from '#lib/history.ts';
 
 	// The history as a card over the feed (010 research R8). It is open exactly while page.state.history is set: every
 	// way to close it steps back, and Back clears the state, which unmounts it. Not Dialog.svelte: that one owns `open`.
@@ -25,8 +25,15 @@
 		const onBackdrop = (e: MouseEvent) => {
 			if (e.target === dialog) back();
 		};
+		// Only a close the browser did on its own. The event comes late: by then Forward can have opened the next card, so
+		// the listener goes before this card closes itself.
+		const onClose = () => {
+			if (page.state.history) back();
+		};
+		dialog.addEventListener('close', onClose);
 		dialog.addEventListener('click', onBackdrop);
 		return () => {
+			dialog.removeEventListener('close', onClose);
 			dialog.removeEventListener('click', onBackdrop);
 			if (dialog.open) dialog.close();
 		};
@@ -39,10 +46,6 @@
 	oncancel={(e) => {
 		e.preventDefault();
 		back();
-	}}
-	onclose={() => {
-		// Only a close the browser did on its own; a close because Back cleared the state must not step back again.
-		if (page.state.history) back();
 	}}
 >
 	<div class="head">

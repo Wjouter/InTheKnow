@@ -1,7 +1,8 @@
-import { isRedirect, type ResolveOptions } from '@sveltejs/kit';
+import { isRedirect } from '@sveltejs/kit';
+import type { ResolveOptions } from '@sveltejs/kit/hooks';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { handle } from './hooks.server';
-import { fakeEvent, jsonResponse } from '$lib/server/fake';
+import { handle, handleError } from './hooks.server';
+import { fakeEvent, jsonResponse } from '#lib/server/fake.ts';
 
 const fetchMock = vi.fn();
 let logs: string[] = [];
@@ -145,5 +146,31 @@ describe('theme', () => {
 		expect(html).toContain('<meta name="color-scheme" content="light dark" />');
 		expect(html).not.toContain('purple');
 		expect(f.event.locals.theme).toBeNull();
+	});
+});
+
+describe('handleError (013 research R3)', () => {
+	const report = (caught: object) => {
+		const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+		const { event } = fakeEvent({ url: '/calendars/7?token=SECRET' });
+		const returned = handleError({ ...caught, event } as Parameters<typeof handleError>[0]);
+		return { returned, lines: error.mock.calls.map((c) => c.join(' ')) };
+	};
+
+	it('logs nothing for a refusal the app chose, and leaves its body alone', () => {
+		const body = { status: 404, message: 'Not found', kind: 'notInAccount', email: 'a@example.org' };
+		expect(report({ kind: 'app', error: body })).toEqual({ returned: undefined, lines: [] });
+	});
+
+	it.each([
+		['an address without a page', { kind: 'framework', error: { status: 404, message: 'Not Found' } }, 'Error: Not Found'],
+		['an unexpected error', { kind: 'unknown', error: new TypeError('x is undefined') }, 'TypeError: x is undefined'],
+		['something thrown that is not an error', { kind: 'unknown', error: 'broken' }, 'Error: broken']
+	])('logs one readable line without the query for %s', (_, caught, text) => {
+		const { returned, lines } = report(caught);
+		expect(lines).toHaveLength(1);
+		expect(lines[0]).toMatch(/^\S+Z \/calendars\/7 /);
+		expect(lines[0].endsWith(` /calendars/7 ${text}`)).toBe(true);
+		expect(returned).toEqual({ message: 'Something went wrong.' });
 	});
 });

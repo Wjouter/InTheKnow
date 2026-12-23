@@ -1,8 +1,8 @@
 import type { RequestEvent } from '@sveltejs/kit';
-import { api, must } from '$lib/server/api';
-import { field } from '$lib/server/actions';
-import { after, itemAction } from '$lib/server/admin';
-import { formatter } from '$lib/server/format';
+import { api, must } from '#lib/server/api.ts';
+import { field } from '#lib/server/actions.ts';
+import { after, itemAction } from '#lib/server/admin.ts';
+import { formatter } from '#lib/server/format.ts';
 
 export type Account = { id: number; email: string; role: 'user' | 'admin'; confirmed: boolean; disabled: boolean; twoFactor: boolean; createdAt: string };
 

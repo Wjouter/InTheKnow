@@ -1,9 +1,9 @@
 <script lang="ts">
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import { onMount } from 'svelte';
-	import History from '$lib/components/History.svelte';
-	import PageIntro from '$lib/components/PageIntro.svelte';
-	import { dicts } from '$lib/i18n';
+	import History from '#lib/components/History.svelte';
+	import PageIntro from '#lib/components/PageIntro.svelte';
+	import { dicts } from '#lib/i18n/index.ts';
 
 	let { data } = $props();
 	const t = $derived(dicts[data.lang]);

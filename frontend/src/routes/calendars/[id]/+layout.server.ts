@@ -1,7 +1,7 @@
-import { api, must } from '$lib/server/api';
-import { calendarId, notInAccount } from '$lib/server/calendar';
-import { calendarView, type Calendar } from '$lib/server/changes';
-import { formatter } from '$lib/server/format';
+import { api, must } from '#lib/server/api.ts';
+import { calendarId, notInAccount } from '#lib/server/calendar.ts';
+import { calendarView, type Calendar } from '#lib/server/changes.ts';
+import { formatter } from '#lib/server/format.ts';
 
 export const load = async (event) => {
 	const id = calendarId(event);

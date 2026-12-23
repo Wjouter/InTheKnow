@@ -1,6 +1,6 @@
 import { redirect } from '@sveltejs/kit';
-import { api, clearSession, signedIn } from '$lib/server/api';
-import { field, reauthenticate, refuse } from '$lib/server/actions';
+import { api, clearSession, signedIn } from '#lib/server/api.ts';
+import { field, reauthenticate, refuse } from '#lib/server/actions.ts';
 
 export const load = (event) => {
 	const me = signedIn(event);

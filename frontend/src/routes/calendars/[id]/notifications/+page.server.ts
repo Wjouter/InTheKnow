@@ -1,6 +1,6 @@
-import { api, must } from '$lib/server/api';
-import { field, refuse } from '$lib/server/actions';
-import { calendarId } from '$lib/server/calendar';
+import { api, must } from '#lib/server/api.ts';
+import { field, refuse } from '#lib/server/actions.ts';
+import { calendarId } from '#lib/server/calendar.ts';
 
 export type Settings = { notify: boolean; label: string | null; name: string };
 

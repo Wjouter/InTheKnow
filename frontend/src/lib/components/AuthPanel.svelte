@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { page } from '$app/state';
-	import { dicts } from '$lib/i18n';
+	import { dicts } from '#lib/i18n/index.ts';
 
 	// The design system's sign-in layout: the solid magenta block (no photo, research R18) beside the form.
 	let { title, intro, children }: { title: string; intro?: string; children: Snippet } = $props();

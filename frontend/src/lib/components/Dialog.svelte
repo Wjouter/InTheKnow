@@ -2,7 +2,7 @@
 	import X from '@lucide/svelte/icons/x';
 	import type { Snippet } from 'svelte';
 	import { page } from '$app/state';
-	import { dicts } from '$lib/i18n';
+	import { dicts } from '#lib/i18n/index.ts';
 
 	// A native modal <dialog>: focus trap, Esc and the scrim come with it (research R18).
 	let {

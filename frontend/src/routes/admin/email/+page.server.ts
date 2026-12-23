@@ -1,5 +1,5 @@
-import { channelFailureMessage } from '$lib/codes';
-import { formatter } from '$lib/server/format';
+import { channelFailureMessage } from '#lib/codes.ts';
+import { formatter } from '#lib/server/format.ts';
 
 // The channel types come from the admin layout's load; this only words and formats them (FR-039).
 export const load = async ({ parent, locals }) => {
