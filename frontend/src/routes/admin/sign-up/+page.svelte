@@ -43,7 +43,7 @@
 <div class="stack">
 	{#if r && !r.values?.form}<p class="notice error" role="alert">{r.message}</p>{/if}
 
-	<form method="POST" action="?/saveSettings" use:enhance={s.enhance} class="section">
+	<form method="POST" action="?/saveSettings" {@attach enhance(s.enhance)} class="section">
 		<h2>{w.settings}</h2>
 		<Switch id="open" name="open" label={w.open} description={w.openHint} checked={data.settings.open} />
 		<Field label={w.domains} id="domains" hint={w.domainsHint} error={refusedIn('settings')?.message}>
@@ -70,7 +70,7 @@
 		</section>
 	{/if}
 
-	<form method="POST" action="?/createInvite" use:enhance={s.enhance} class="section">
+	<form method="POST" action="?/createInvite" {@attach enhance(s.enhance)} class="section">
 		<h2>{w.create}</h2>
 		{#if refusedIn('invite')}<p class="notice error" role="alert">{refusedIn('invite')?.message}</p>{/if}
 		<fieldset class="stack">
@@ -109,7 +109,7 @@
 						<p class="muted">{i.kind === 'shareable' ? w.usesLeft(i.left, i.maxUses) : ''} {w.expires(i.expires)}</p>
 						<div class="row">
 							{#if i.kind === 'named'}
-								<form method="POST" action="?/resend" use:enhance={s.enhance}>
+								<form method="POST" action="?/resend" {@attach enhance(s.enhance)}>
 									<input type="hidden" name="inviteId" value={String(i.id)} />
 									<Button size="sm" variant="secondary" disabled={s.pending}>{w.resend}</Button>
 								</form>

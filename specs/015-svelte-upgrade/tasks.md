@@ -33,11 +33,11 @@ US3 is separate.
 
 **Goal**: Svelte 5.63 without deprecated syntax. **Independent Test**: the unchanged tests of Phase 1 pass.
 
-- [ ] T006 [US2] Set `svelte` to `^5.63.0` in `frontend/package.json` and update `frontend/package-lock.json`, without updating anything else (research R1)
-- [ ] T007 [US2] Replace `use:enhance` in `frontend/src/lib/components/` and `frontend/src/routes/`, and correct the comment in `frontend/src/lib/enhance.svelte.ts` (research R2)
-- [ ] T008 [US2] Replace `class:` and `{@const}` in `frontend/src/lib/components/`, `frontend/src/routes/+layout.svelte` and `frontend/src/routes/calendars/[id]/filter/+page.svelte` (research R2)
-- [ ] T009 [US2] Run every check from a clean installation: 0 warnings, 0 conflicts, 0 vulnerabilities, and the first search of quickstart.md finds nothing (FR-006 to FR-008)
-- [ ] T010 [US1] Compare screenshots of every page in both versions (quickstart.md, step 1)
+- [X] T006 [US2] Set `svelte` to `^5.63.0` in `frontend/package.json` and update `frontend/package-lock.json`, without updating anything else (research R1)
+- [X] T007 [US2] Replace `use:enhance` in `frontend/src/lib/components/` and `frontend/src/routes/`, and correct the comment in `frontend/src/lib/enhance.svelte.ts` (research R2)
+- [X] T008 [US2] Replace `class:` and `{@const}` in `frontend/src/lib/components/`, `frontend/src/routes/+layout.svelte` and `frontend/src/routes/calendars/[id]/filter/+page.svelte` (research R2)
+- [X] T009 [US2] Run every check from a clean installation: 0 warnings, 0 conflicts, 0 vulnerabilities, and the first search of quickstart.md finds nothing (FR-006 to FR-008)
+- [X] T010 [US1] Compare screenshots of every page in both versions (quickstart.md, step 1)
 
 ## Phase 3: User Story 3 - No blocked fonts (Priority: P3)
 

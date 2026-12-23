@@ -26,7 +26,7 @@
 <svelte:head><title>{t.settings.security} · InTheKnow</title></svelte:head>
 
 <div class="stack">
-	<form method="POST" action="?/setPassword" use:enhance={s.enhance} class="section">
+	<form method="POST" action="?/setPassword" {@attach enhance(s.enhance)} class="section">
 		<h2>{w.password}</h2>
 		<Field
 			label={data.hasPassword ? w.newPassword : w.addPasswordLabel}
@@ -54,7 +54,7 @@
 			{#if codes}
 				<RecoveryCodes {codes} />
 			{:else}
-				<form method="POST" action="?/newRecoveryCodes" use:enhance={s.enhance} class="stack">
+				<form method="POST" action="?/newRecoveryCodes" {@attach enhance(s.enhance)} class="stack">
 					<Field
 						label={w.codeForNew}
 						id="recovery-code"
@@ -118,7 +118,7 @@
 						<span class="muted">{w.lastUsed(d.lastUsed)}</span>
 					</div>
 					{#if !d.current}
-						<form method="POST" action="?/endSession" use:enhance={s.enhance}>
+						<form method="POST" action="?/endSession" {@attach enhance(s.enhance)}>
 							<input type="hidden" name="sessionId" value={String(d.id)} />
 							<Button size="sm" variant="ghost" disabled={s.pending}>{w.signOutDevice}</Button>
 						</form>

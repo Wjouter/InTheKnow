@@ -20,9 +20,9 @@
 </script>
 
 {#if href}
-	<a {href} class="btn {variant} {size}" class:full={fullWidth}>{@render children()}<ArrowRight size={size === 'sm' ? 16 : 18} aria-hidden="true" /></a>
+	<a {href} class={['btn', variant, size, { full: fullWidth }]}>{@render children()}<ArrowRight size={size === 'sm' ? 16 : 18} aria-hidden="true" /></a>
 {:else}
-	<button {type} class="btn {variant} {size}" class:full={fullWidth} {...rest}>{@render children()}</button>
+	<button {type} class={['btn', variant, size, { full: fullWidth }]} {...rest}>{@render children()}</button>
 {/if}
 
 <style>

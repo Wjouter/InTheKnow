@@ -27,7 +27,7 @@
 {:else}
 	<AuthPanel title={t.signUp.title} intro={t.signUp.intro}>
 		{#if data.invite}<p class="notice">{t.signUp.withInvite}</p>{/if}
-		<form method="POST" use:enhance={s.enhance} class="stack">
+		<form method="POST" {@attach enhance(s.enhance)} class="stack">
 			{#if formError(form, 'invalid_email', 'invalid_language', ...passwordReasons)}
 				<p class="notice error" role="alert">{formError(form, 'invalid_email', 'invalid_language', ...passwordReasons)}</p>
 			{/if}

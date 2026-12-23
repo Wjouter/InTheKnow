@@ -25,7 +25,7 @@
 		{#if data.rules.length}
 			<ul class="sentences">
 				{#each data.rules as rule, i (i)}
-					<li class:inactive={rule.inactive}>
+					<li class={{ inactive: rule.inactive }}>
 						{rule.sentence}
 						{#if rule.inactiveReason}<span class="reason">{rule.inactiveReason}</span>{/if}
 					</li>
@@ -36,7 +36,7 @@
 		{/if}
 	</section>
 
-	<form method="POST" action="?/applyPreset" use:enhance={presetForm.enhance} class="section">
+	<form method="POST" action="?/applyPreset" {@attach enhance(presetForm.enhance)} class="section">
 		<h2>{t.filter.usePreset}</h2>
 		{#if refusedIn('preset')}<p class="notice error" role="alert">{refusedIn('preset')?.message}</p>{/if}
 		<Field label={t.filter.preset} id="presetId">
@@ -52,7 +52,7 @@
 		</div>
 	</form>
 
-	<form method="POST" action="?/saveRules" use:enhance={rulesForm.enhance} class="stack">
+	<form method="POST" action="?/saveRules" {@attach enhance(rulesForm.enhance)} class="stack">
 		<h2>{t.filter.edit}</h2>
 		<p class="muted">{t.filter.editHint}</p>
 		{#key data.rulesKey}
@@ -61,7 +61,7 @@
 		<div><Button disabled={rulesForm.pending}>{t.filter.saveRules}</Button></div>
 	</form>
 
-	<form method="POST" action="?/saveAsPreset" use:enhance={asPresetForm.enhance} class="section">
+	<form method="POST" action="?/saveAsPreset" {@attach enhance(asPresetForm.enhance)} class="section">
 		<h2>{t.filter.saveAsPreset}</h2>
 		<Field
 			label={t.filter.presetName}

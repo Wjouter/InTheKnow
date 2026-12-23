@@ -21,7 +21,7 @@
 	<h2>{t.presets.yours}</h2>
 	{#if data.personal.length}<PresetList items={data.personal} href="/presets" />{:else}<p class="muted">{t.presets.none}</p>{/if}
 
-	<form method="POST" action="?/create" use:enhance={s.enhance} class="section">
+	<form method="POST" action="?/create" {@attach enhance(s.enhance)} class="section">
 		<h2>{t.presets.create}</h2>
 		<Field
 			label={t.presets.name}

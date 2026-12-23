@@ -10,7 +10,7 @@
 	const tones = { ok: 'green', lastFailed: 'amber', failing: 'red', notChecked: 'neutral' } as const;
 </script>
 
-<article class="calendar" class:link={href}>
+<article class={['calendar', { link: href }]}>
 	<div class="head">
 		<h3>{#if href}<a {href}>{calendar.name}</a>{:else}{calendar.name}{/if}</h3>
 		<Badge tone={tones[calendar.state]}>{t.calendars.states[calendar.state]}</Badge>

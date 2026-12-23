@@ -14,7 +14,7 @@
 	const r = $derived(refusal(form));
 </script>
 
-<form method="POST" action="?/save" use:enhance={s.enhance} class="stack">
+<form method="POST" action="?/save" {@attach enhance(s.enhance)} class="stack">
 	<h2>{t.calendarNotifications.title}</h2>
 	{#if formError(form, 'invalid_label')}<p class="notice error" role="alert">{formError(form, 'invalid_label')}</p>{/if}
 	<Switch

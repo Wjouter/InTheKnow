@@ -26,7 +26,7 @@
 		{#if data.pendingEmail}<p class="notice">{w.pending(data.pendingEmail)}</p>{/if}
 	</section>
 
-	<form method="POST" action="?/changeEmail" use:enhance={s.enhance} class="section">
+	<form method="POST" action="?/changeEmail" {@attach enhance(s.enhance)} class="section">
 		<h2>{w.change}</h2>
 		{#if form && 'done' in form}<p class="notice success" role="status">{w.emailSent}</p>{/if}
 		<Field

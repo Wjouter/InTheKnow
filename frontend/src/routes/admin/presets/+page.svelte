@@ -18,7 +18,7 @@
 <div class="stack">
 	<p>{t.admin.presets.intro}</p>
 	<PresetList items={data.presets} href="/admin/presets" />
-	<form method="POST" action="?/create" use:enhance={s.enhance} class="section">
+	<form method="POST" action="?/create" {@attach enhance(s.enhance)} class="section">
 		<h2>{t.presets.create}</h2>
 		<Field label={t.presets.name} id="create-name" name="name" required maxlength={100} value={r?.values?.name ?? ''} error={r?.message} />
 		<div><Button disabled={s.pending}>{t.presets.createSubmit}</Button></div>

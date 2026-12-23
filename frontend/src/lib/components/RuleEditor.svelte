@@ -129,8 +129,8 @@
 	{#if !rules.length}<p class="muted">{e.noRules}</p>{/if}
 
 	{#each rules as rule, i (rule)}
-		{@const id = `${uid}-${i}`}
-		<section class="rule" aria-labelledby="{id}-title" class:invalid={ruleError(i)}>
+		{const id = $derived(`${uid}-${i}`)}
+		<section class={['rule', { invalid: ruleError(i) }]} aria-labelledby="{id}-title">
 			<div class="rule-head">
 				<h3 id="{id}-title">{e.rule(i + 1)}</h3>
 				<div class="tools">
@@ -199,7 +199,7 @@
 				{/if}
 				{#each listKeys as key (key)}
 					{#if has(rule, key)}
-						{@const field = `${id}-${key}`}
+						{const field = $derived(`${id}-${key}`)}
 						<fieldset class="condition">
 							<legend>{e[key]}</legend>
 							{#if list(rule, key).length}

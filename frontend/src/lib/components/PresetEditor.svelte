@@ -42,7 +42,7 @@
 	const id = $props.id();
 </script>
 
-<form method="POST" action="?/save" use:enhance={saveEnhance} class="stack" bind:this={formEl} id="{id}-form">
+<form method="POST" action="?/save" {@attach enhance(saveEnhance)} class="stack" bind:this={formEl} id="{id}-form">
 	<Field
 		label={t.presets.name}
 		id="{id}-name"
