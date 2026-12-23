@@ -78,6 +78,20 @@ test.describe('history card (US1-1, US1-2)', () => {
 		await expect(card(page)).toHaveCount(0);
 	});
 
+	test('a late close event of the card that Back removed does not close the next one', async ({ page }) => {
+		await open(page, '/changes');
+		await page.locator('a.change').first().click();
+		const first = await card(page).elementHandle();
+		await page.goBack();
+		await expect(card(page)).toHaveCount(0);
+		await page.goForward();
+		await expect(card(page)).toBeVisible();
+		// The browser sends this event some time after the card is gone; here it is sent at the worst moment.
+		await first!.evaluate((dialog) => dialog.dispatchEvent(new Event('close')));
+		await page.waitForTimeout(300);
+		await expect(card(page)).toBeVisible();
+	});
+
 	test('stays open when another tab changes the theme', async ({ page, context }) => {
 		await open(page, '/changes');
 		await page.locator('a.change').first().click();

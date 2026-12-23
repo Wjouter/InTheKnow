@@ -25,8 +25,15 @@
 		const onBackdrop = (e: MouseEvent) => {
 			if (e.target === dialog) back();
 		};
+		// Only a close the browser did on its own. The event comes late: by then Forward can have opened the next card, so
+		// the listener goes before this card closes itself.
+		const onClose = () => {
+			if (page.state.history) back();
+		};
+		dialog.addEventListener('close', onClose);
 		dialog.addEventListener('click', onBackdrop);
 		return () => {
+			dialog.removeEventListener('close', onClose);
 			dialog.removeEventListener('click', onBackdrop);
 			if (dialog.open) dialog.close();
 		};
@@ -39,10 +46,6 @@
 	oncancel={(e) => {
 		e.preventDefault();
 		back();
-	}}
-	onclose={() => {
-		// Only a close the browser did on its own; a close because Back cleared the state must not step back again.
-		if (page.state.history) back();
 	}}
 >
 	<div class="head">
