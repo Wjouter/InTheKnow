@@ -155,8 +155,10 @@ README.
 
 ## Assumptions
 
-- **It does not have to wait for the SvelteKit 3 upgrade.** On 2026-12-23 that pull request changed only files in
-  `frontend/` and its own spec folder, and this work changes none of those. The two can be merged in either order.
+- **It does not have to wait for the SvelteKit 3 upgrade.** On 2026-12-23 that pull request changed files in
+  `frontend/`, its own spec folder, `compose.yaml` and `QUICKSTART.md`. Only `QUICKSTART.md` also changes here, in
+  another place. The two can be merged in either order. Its optional `app` profile in `compose.yaml` builds the API from
+  `backend/Dockerfile`, so that file keeps its name and place, and the profile is tried once both are merged.
   If both go into one release, a problem is harder to trace, so releasing them separately is preferred.
 - **It does not extend support.** [Microsoft supports](https://dotnet.microsoft.com/platform/support/policy/dotnet-core)
   both .NET 10 and .NET 11 until 14 November 2028. The gain is current packages and a smaller step to .NET 12.
