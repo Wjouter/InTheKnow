@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-23
 
-**Status**: Draft
+**Status**: Approved by Wouter on 2026-12-23, including User Story 3
 
 **Input**: User description: "Then we can start with the svelte version upgrade." This is the follow-up that spec 013
 announced: move the web interface to the newest Svelte, replace the syntax that Svelte has deprecated since 5.62, and
@@ -66,10 +66,9 @@ standard commands on the new version.
 
 ---
 
-### User Story 3 - No blocked fonts (Priority: P3) - proposed addition
+### User Story 3 - No blocked fonts (Priority: P3)
 
-*Not asked for by Wouter. It was found during the SvelteKit 3 work and is easy to drop: remove this story, FR-009,
-FR-010 and SC-005. Nothing else depends on it.*
+*Proposed during the SvelteKit 3 work and accepted by Wouter on 2026-12-23.*
 
 A visitor opens a page and the browser loads only fonts that the site allows. Today six small font files are built into
 the stylesheet, and the site's own security policy blocks them. Every full page load reports six errors in the
@@ -121,7 +120,7 @@ instead of 22 kB compressed, on the first visit.
 - **FR-008**: No new dependency may be added, and no installed package may have a known vulnerability for which a fixed
   version is available.
 
-**Fonts (proposed addition)**
+**Fonts**
 
 - **FR-009**: Pages MUST NOT contain or request a font that the content security policy blocks, and a browser check MUST
   fail if a page reports a blocked resource.
@@ -129,6 +128,9 @@ instead of 22 kB compressed, on the first visit.
 
 ### Out of scope
 
+- A defect that is there before and after the upgrade, found while writing the checks: after a successful save, some
+  forms show an empty or switched-off field until the page is reloaded (a preset's name, the notification switch of a
+  calendar, the start page choice, the allowed domains for sign-up).
 - New Svelte features that the app does not need.
 - Updating packages that Svelte does not require, such as TypeScript 7, the icon set and the test tools.
 - Any change to the design, the backend, the API or the emails.
@@ -143,7 +145,7 @@ instead of 22 kB compressed, on the first visit.
 - **SC-003**: A clean installation, check, test run and build finish with 0 errors, 0 warnings (51 today on the new
   version) and 0 version conflicts.
 - **SC-004**: The operator changes 0 settings to upgrade or to roll back, and 0 users have to sign in again.
-- **SC-005** *(proposed addition)*: 0 blocked fonts are reported on any page (6 per page load today).
+- **SC-005**: 0 blocked fonts are reported on any page (6 per page load today).
 
 ## Assumptions
 

@@ -33,4 +33,4 @@
 
 - The feature is itself a framework upgrade, so product names and versions appear in the input, FR-004 to FR-006, Out of
   scope and Assumptions. They set the scope. How the code changes is left to the plan.
-- User Story 3 is a proposal, not something Wouter asked for. It is marked so that it can be dropped as a whole.
+- User Story 3 was a proposal. Wouter accepted it when reviewing the spec.
