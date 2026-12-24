@@ -99,7 +99,7 @@ test.describe('history card (US1-1, US1-2)', () => {
 		const other = await context.newPage();
 		await open(other, '/settings/preferences');
 		const refreshed = page.waitForResponse((r) => r.url().includes('__data.json'));
-		await other.getByRole('radio', { name: en.theme.dark }).check();
+		await other.getByRole('radio', { name: en.theme.dark, exact: true }).check();
 		await (await refreshed).finished();
 		await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 		await expect(card(page)).toBeVisible();

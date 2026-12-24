@@ -150,16 +150,43 @@ public class NotificationApiTests
     {
         await using var d = await DeliveryHost.CreateAsync("test");
         const string path = "/api/me/notification-settings";
-        Assert.Equal("""{"language":"en","timeZone":null,"effectiveTimeZone":"Europe/Amsterdam"}""", (await SendAsync(d.S1, HttpMethod.Get, path)).Body!.ToJsonString());
+        Assert.Equal("""{"language":"en","timeZone":null,"effectiveTimeZone":"Europe/Amsterdam","emailTheme":"device"}""", (await SendAsync(d.S1, HttpMethod.Get, path)).Body!.ToJsonString());
         Assert.Equal(HttpStatusCode.OK, (await SendAsync(d.S1, HttpMethod.Put, path, """{"language":"nl"}""")).Status);
         var zone = await SendAsync(d.S1, HttpMethod.Put, path, """{"timeZone":"America/New_York"}""");
-        Assert.Equal("""{"language":"nl","timeZone":"America/New_York","effectiveTimeZone":"America/New_York"}""", zone.Body!.ToJsonString());
+        Assert.Equal("""{"language":"nl","timeZone":"America/New_York","effectiveTimeZone":"America/New_York","emailTheme":"device"}""", zone.Body!.ToJsonString());
         await Expect(SendAsync(d.S1, HttpMethod.Put, path, """{"language":"de"}"""), HttpStatusCode.BadRequest, "invalid_language");
         await Expect(SendAsync(d.S1, HttpMethod.Put, path, """{"timeZone":"W. Europe Standard Time"}"""), HttpStatusCode.BadRequest, "invalid_time_zone");
         await Expect(SendAsync(d.S1, HttpMethod.Put, path, """{"timeZone":"Mars/Base"}"""), HttpStatusCode.BadRequest, "invalid_time_zone");
         await Expect(SendAsync(d.S1, HttpMethod.Put, path, "{}"), HttpStatusCode.BadRequest, "empty_body");
-        Assert.Equal("""{"language":"nl","timeZone":"America/New_York","effectiveTimeZone":"America/New_York"}""", (await SendAsync(d.S1, HttpMethod.Get, path)).Body!.ToJsonString());
-        Assert.Equal("""{"language":"nl","timeZone":null,"effectiveTimeZone":"Europe/Amsterdam"}""", (await SendAsync(d.S1, HttpMethod.Put, path, """{"timeZone":null}""")).Body!.ToJsonString());
+        Assert.Equal("""{"language":"nl","timeZone":"America/New_York","effectiveTimeZone":"America/New_York","emailTheme":"device"}""", (await SendAsync(d.S1, HttpMethod.Get, path)).Body!.ToJsonString());
+        Assert.Equal("""{"language":"nl","timeZone":null,"effectiveTimeZone":"Europe/Amsterdam","emailTheme":"device"}""", (await SendAsync(d.S1, HttpMethod.Put, path, """{"timeZone":null}""")).Body!.ToJsonString());
+    }
+
+    // specs/012 FR-009, FR-013, contracts/email-theme.md §1: the account's email theme.
+    [Fact]
+    public async Task EmailThemeSetting()
+    {
+        await using var d = await DeliveryHost.CreateAsync("test");
+        const string path = "/api/me/notification-settings";
+        async Task<string?> Theme() => (await SendAsync(d.S1, HttpMethod.Get, path)).Body!["emailTheme"]!.GetValue<string>();
+        Assert.Equal("device", await Theme()); // a new account
+        foreach (var value in new[] { "light", "dark", "device", "dark" })
+        {
+            var put = await SendAsync(d.S1, HttpMethod.Put, path, $$"""{"emailTheme":"{{value}}"}""");
+            Assert.Equal(HttpStatusCode.OK, put.Status);
+            Assert.Equal(value, put.Body!["emailTheme"]!.GetValue<string>());
+            Assert.Equal(value, await Theme());
+        }
+        // Refused, and nothing in the same body is saved.
+        foreach (var bad in new[] { "\"blue\"", "1", "null", "\"Dark\"" })
+            await Expect(SendAsync(d.S1, HttpMethod.Put, path, $$"""{"language":"nl","timeZone":"America/New_York","emailTheme":{{bad}}}"""),
+                HttpStatusCode.BadRequest, "invalid_email_theme");
+        Assert.Equal("""{"language":"en","timeZone":null,"effectiveTimeZone":"Europe/Amsterdam","emailTheme":"dark"}""", (await SendAsync(d.S1, HttpMethod.Get, path)).Body!.ToJsonString());
+        // Absent: unchanged.
+        Assert.Equal("dark", (await SendAsync(d.S1, HttpMethod.Put, path, """{"language":"nl"}""")).Body!["emailTheme"]!.GetValue<string>());
+        await Expect(SendAsync(d.S1, HttpMethod.Put, path, """{"other":1}"""), HttpStatusCode.BadRequest, "empty_body");
+        // Per account.
+        Assert.Equal("device", (await SendAsync(d.S2, HttpMethod.Get, path)).Body!["emailTheme"]!.GetValue<string>());
     }
 
     // US6-3: the types a subscriber can add now.

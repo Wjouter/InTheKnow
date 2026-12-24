@@ -177,7 +177,8 @@ notification, so they know what to expect.
   zoom. Exception: in classic desktop Outlook the card is a fixed 600px and a long unbroken value may widen it,
   because Word's engine supports neither `max-width` nor word breaking; it is a desktop app, so phone widths do not
   apply there.
-- **FR-019**: The email MUST ask email apps to show it in light mode.
+- **FR-019**: The email MUST ask email apps to show it in light mode. *(Replaced by specs/012: each email asks for
+  the scheme of the account's email theme, `light dark` by default.)*
 - **FR-020**: The email MUST stop iOS from turning dates, times, addresses and numbers into links.
 - **FR-021**: Every text and label colour MUST have at least 4.5:1 contrast against its background. The wordmark
   is a logotype and is exempt (it keeps #e20e80 on #f0f0f0, about 4.0:1).
@@ -218,7 +219,8 @@ groups with their changes, links), as described in the notification channels mes
 - The public `/n/…` pages (confirm/decline/unsubscribe in the browser) keep their current minimal look; restyling
   them is a separate change.
 - No dark-mode version is designed; the email asks for light mode, and apps that force dark mode (Gmail app,
-  Outlook) recolour it themselves. Readability there is checked, exact colours are not.
+  Outlook) recolour it themselves. Readability there is checked, exact colours are not. *(Replaced by specs/012,
+  which adds a dark version of these emails.)*
 - Lato is not embedded (no remote resources); readers without Lato installed see Helvetica or Arial.
 - Client support is verified with Mailpit (already in the dev stack): its HTML Check reports per client which used
   HTML/CSS features are unsupported, based on caniemail data. It does not render as each client, so layout is

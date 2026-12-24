@@ -97,22 +97,22 @@ test.describe('Preferences (US4)', () => {
 
 	test('applies each choice at once and keeps it', async ({ page, context }) => {
 		await page.goto('/settings/preferences');
-		await expect(page.getByRole('radio', { name: en.theme.device })).toBeChecked();
+		await expect(page.getByRole('radio', { name: en.theme.device, exact: true })).toBeChecked();
 		await mark(page);
 
-		await page.getByRole('radio', { name: en.theme.dark }).check();
+		await page.getByRole('radio', { name: en.theme.dark, exact: true }).check();
 		await expect.poll(() => background(page)).toBe(DARK);
 		await expect.poll(() => themeCookie(context)).toBe('dark');
 
-		await page.getByRole('radio', { name: en.theme.light }).check();
+		await page.getByRole('radio', { name: en.theme.light, exact: true }).check();
 		await expect.poll(() => background(page)).toBe(LIGHT);
 		await expect.poll(() => themeCookie(context)).toBe('light');
 		expect(await marked(page)).toBe(true);
 
 		await page.reload();
-		await expect(page.getByRole('radio', { name: en.theme.light })).toBeChecked();
+		await expect(page.getByRole('radio', { name: en.theme.light, exact: true })).toBeChecked();
 
-		await page.getByRole('radio', { name: en.theme.device }).check();
+		await page.getByRole('radio', { name: en.theme.device, exact: true }).check();
 		await expect.poll(() => themeCookie(context)).toBeUndefined();
 	});
 
@@ -122,9 +122,9 @@ test.describe('Preferences (US4)', () => {
 		const other = await context.newPage();
 		await other.goto('/settings/preferences');
 
-		await other.getByRole('radio', { name: en.theme.dark }).check();
+		await other.getByRole('radio', { name: en.theme.dark, exact: true }).check();
 		await expect.poll(() => background(settings), { timeout: 1000 }).toBe(DARK);
-		await expect(settings.getByRole('radio', { name: en.theme.dark })).toBeChecked({ timeout: 1000 });
+		await expect(settings.getByRole('radio', { name: en.theme.dark, exact: true })).toBeChecked({ timeout: 1000 });
 	});
 });
 
@@ -134,7 +134,7 @@ test.describe('without script (FR-021)', () => {
 	test('Save on Preferences comes back in the chosen theme', async ({ page, context, baseURL }) => {
 		await context.addCookies([cookie('itk_session', 'en', baseURL)]);
 		await page.goto('/settings/preferences');
-		await page.getByRole('radio', { name: en.theme.dark }).check();
+		await page.getByRole('radio', { name: en.theme.dark, exact: true }).check();
 		await page.getByRole('button', { name: en.save, exact: true }).click();
 		await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 		expect(await background(page)).toBe(DARK);
@@ -206,7 +206,7 @@ test.describe('visitor toggle (US5)', () => {
 		await page.goto('/settings/preferences');
 		await expect(page.getByRole('banner').getByRole('button', { name: en.theme.toLight })).toHaveCount(0);
 		await expect(page.getByRole('banner').getByRole('button', { name: en.theme.toDark })).toHaveCount(0);
-		await expect(page.getByRole('radio', { name: en.theme.dark })).toBeChecked();
+		await expect(page.getByRole('radio', { name: en.theme.dark, exact: true })).toBeChecked();
 	});
 
 	// Dutch at 360px is still 12px too wide; it was 35px too wide before the toggle, with the wider spacing.

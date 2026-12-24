@@ -329,14 +329,14 @@ public class ChannelsTests
     {
         await using var f = await Fixture.CreateAsync();
         Task<(NotificationSettings? Value, string? Error)> Set(string json) => f.Channels.SetSettingsAsync(f.S1, JsonNode.Parse(json)!.AsObject(), Ct);
-        Assert.Equal(new NotificationSettings("en", null, "Europe/Amsterdam"), await f.Channels.GetSettingsAsync(f.S1, Ct));
-        Assert.Equal(new NotificationSettings("nl", null, "Europe/Amsterdam"), (await Set("""{"language":"nl"}""")).Value);
-        Assert.Equal(new NotificationSettings("nl", "America/New_York", "America/New_York"), (await Set("""{"timeZone":"America/New_York"}""")).Value);
+        Assert.Equal(new NotificationSettings("en", null, "Europe/Amsterdam", "device"), await f.Channels.GetSettingsAsync(f.S1, Ct));
+        Assert.Equal(new NotificationSettings("nl", null, "Europe/Amsterdam", "device"), (await Set("""{"language":"nl"}""")).Value);
+        Assert.Equal(new NotificationSettings("nl", "America/New_York", "America/New_York", "device"), (await Set("""{"timeZone":"America/New_York"}""")).Value);
         Assert.Equal("invalid_language", (await Set("""{"language":"de"}""")).Error);
         Assert.Equal("invalid_time_zone", (await Set("""{"timeZone":"W. Europe Standard Time"}""")).Error);
         Assert.Equal("invalid_time_zone", (await Set("""{"timeZone":"Mars/Base"}""")).Error);
         Assert.Equal("empty_body", (await Set("{}")).Error);
-        Assert.Equal(new NotificationSettings("nl", "America/New_York", "America/New_York"), await f.Channels.GetSettingsAsync(f.S1, Ct));
-        Assert.Equal(new NotificationSettings("nl", null, "Europe/Amsterdam"), (await Set("""{"timeZone":null}""")).Value);
+        Assert.Equal(new NotificationSettings("nl", "America/New_York", "America/New_York", "device"), await f.Channels.GetSettingsAsync(f.S1, Ct));
+        Assert.Equal(new NotificationSettings("nl", null, "Europe/Amsterdam", "device"), (await Set("""{"timeZone":null}""")).Value);
     }
 }

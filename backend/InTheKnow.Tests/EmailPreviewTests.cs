@@ -2,7 +2,7 @@ using Xunit;
 
 namespace InTheKnow.Tests;
 
-// Opt-in: sends every email shape in both languages to a local SMTP catcher (specs/007 quickstart.md).
+// Opt-in: sends every email shape in both languages and all three email themes to a local SMTP catcher (specs/007, 012 quickstart.md).
 public class EmailPreviewTests
 {
     [Fact]
@@ -13,9 +13,11 @@ public class EmailPreviewTests
         var email = new EmailChannel(TestDb.Offline(EmailChannelTests.EmailSettings(int.Parse(port!))));
         foreach (var language in new[] { "en", "nl" })
             foreach (var (name, message) in EmailChannelTests.EmailFixtures(language))
-            {
-                var result = await email.SendAsync($"{name}.{language}@example.test", message, TestContext.Current.CancellationToken);
-                Assert.Equal(SendStatus.Sent, result.Status);
-            }
+                foreach (var theme in new[] { EmailTheme.Device, EmailTheme.Light, EmailTheme.Dark })
+                {
+                    var to = $"{name}.{language}.{theme.ToString().ToLowerInvariant()}@example.test";
+                    var result = await email.SendAsync(to, message with { Theme = theme }, TestContext.Current.CancellationToken);
+                    Assert.Equal(SendStatus.Sent, result.Status);
+                }
     }
 }

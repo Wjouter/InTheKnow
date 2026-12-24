@@ -173,7 +173,7 @@ sealed class Notifier(NpgsqlDataSource db, IEnumerable<IChannelType> types, Pres
         await using var tx = await conn.BeginTransactionAsync(ct);
         await using var find = new NpgsqlCommand("""
             SELECT m.kind, m.channel_id, ch.status, ch.target, ch.unsubscribe_token, ch.next_attempt_at, m.sent_at IS NOT NULL,
-                   a.language, a.time_zone
+                   a.language, a.time_zone, a.email_theme
             FROM channel_message m JOIN channel ch ON ch.id = m.channel_id JOIN account a ON a.id = ch.subscriber
             WHERE m.id = $1 FOR NO KEY UPDATE OF ch FOR UPDATE OF m
             """, conn, tx)
@@ -181,12 +181,14 @@ sealed class Notifier(NpgsqlDataSource db, IEnumerable<IChannelType> types, Pres
         string kind, status, target, unsubscribe, language;
         long channelId;
         TimeZoneInfo zone;
+        EmailTheme theme;
         await using (var r = await find.ExecuteReaderAsync(ct))
         {
             if (!await r.ReadAsync(ct) || r.GetBoolean(6)) return null;
             if (!r.IsDBNull(5) && r.GetFieldValue<DateTimeOffset>(5) > now) return null;
             (kind, channelId, status, target, unsubscribe, language) = (r.GetString(0), r.GetInt64(1), r.GetString(2), r.GetString(3), r.GetString(4), r.GetString(7));
             zone = Zone(r.IsDBNull(8) ? null : r.GetString(8));
+            theme = EmailThemes.Parse(r.GetString(9)); // read at send time (specs/012 FR-010)
         }
         if (kind == "confirmation" ? status is "active" or "paused" : status != "active")
         {
@@ -202,12 +204,12 @@ sealed class Notifier(NpgsqlDataSource db, IEnumerable<IChannelType> types, Pres
             await ExecAsync(conn, tx, "UPDATE channel_message SET sent_at = $2, language = $3, token_hash = $4, expires_at = $5 WHERE id = $1",
                 ct, id, now, language, Channels.Hash(token), now + ConfirmationValidity);
             message = new(MessageKind.Confirmation, language, zone, $"{O.PublicBaseUrl}/n/confirm/{token}", $"{O.PublicBaseUrl}/n/decline/{token}",
-                null, null, [], 0);
+                null, null, [], 0, Theme: theme);
         }
         else
         {
             await ExecAsync(conn, tx, "UPDATE channel_message SET sent_at = $2, language = $3 WHERE id = $1", ct, id, now, language);
-            message = new(MessageKind.Test, language, zone, null, null, Unsubscribe(unsubscribe), $"{O.FrontendBaseUrl}/notifications", [], 0);
+            message = new(MessageKind.Test, language, zone, null, null, Unsubscribe(unsubscribe), $"{O.FrontendBaseUrl}/notifications", [], 0, Theme: theme);
         }
         var result = await SendAsync(type, s, target, message, now, ct);
         if (result.Status == SendStatus.Sent)
@@ -225,7 +227,7 @@ sealed class Notifier(NpgsqlDataSource db, IEnumerable<IChannelType> types, Pres
         await using var conn = await db.OpenConnectionAsync(ct);
         await using var tx = await conn.BeginTransactionAsync(ct);
         await using var find = new NpgsqlCommand("""
-            SELECT ch.subscriber, ch.status, ch.target, ch.unsubscribe_token, ch.next_attempt_at, a.language, a.time_zone, a.disabled_at IS NOT NULL
+            SELECT ch.subscriber, ch.status, ch.target, ch.unsubscribe_token, ch.next_attempt_at, a.language, a.time_zone, a.disabled_at IS NOT NULL, a.email_theme
             FROM channel ch JOIN account a ON a.id = ch.subscriber
             WHERE ch.id = $1 AND ch.type = $2 FOR NO KEY UPDATE OF ch
             """, conn, tx)
@@ -234,6 +236,7 @@ sealed class Notifier(NpgsqlDataSource db, IEnumerable<IChannelType> types, Pres
         long subscriber;
         bool disabled;
         TimeZoneInfo zone;
+        EmailTheme theme;
         await using (var r = await find.ExecuteReaderAsync(ct))
         {
             if (!await r.ReadAsync(ct)) return null; // removed meanwhile
@@ -241,6 +244,7 @@ sealed class Notifier(NpgsqlDataSource db, IEnumerable<IChannelType> types, Pres
             (subscriber, status, target, unsubscribe, language) = (r.GetInt64(0), r.GetString(1), r.GetString(2), r.GetString(3), r.GetString(5));
             zone = Zone(r.IsDBNull(6) ? null : r.GetString(6));
             disabled = r.GetBoolean(7);
+            theme = EmailThemes.Parse(r.GetString(8));
         }
 
         var pending = new List<ChangeView>();
@@ -296,7 +300,7 @@ sealed class Notifier(NpgsqlDataSource db, IEnumerable<IChannelType> types, Pres
             .Select(g => new CalendarGroup(g.Key, calendars.GetValueOrDefault(g.Key).Name ?? "", $"{O.FrontendBaseUrl}/calendars/{g.Key}/notifications", [.. g]))
             .ToList();
         var message = new Message(MessageKind.Changes, language, zone, null, null, Unsubscribe(unsubscribe), null, groups,
-            Math.Max(0, selected.Count - Listed));
+            Math.Max(0, selected.Count - Listed), Theme: theme);
         var result = await SendAsync(type, s, target, message, now, ct);
         if (result.Status == SendStatus.Sent)
         {
@@ -388,7 +392,7 @@ sealed class Notifier(NpgsqlDataSource db, IEnumerable<IChannelType> types, Pres
             await using var conn = await db.OpenConnectionAsync(ct);
             await using var tx = await conn.BeginTransactionAsync(ct);
             await using var find = new NpgsqlCommand("""
-                SELECT m.kind, m.account_id, m.invite_id, m.to_address, m.language, m.args::text, a.disabled_at IS NOT NULL, i.expires_at
+                SELECT m.kind, m.account_id, m.invite_id, m.to_address, m.language, m.args::text, a.disabled_at IS NOT NULL, i.expires_at, a.email_theme
                 FROM account_message m LEFT JOIN account a ON a.id = m.account_id LEFT JOIN invite i ON i.id = m.invite_id
                 WHERE m.id = $1 AND m.sent_at IS NULL AND m.expired_at IS NULL FOR UPDATE OF m
                 """, conn, tx)
@@ -397,12 +401,14 @@ sealed class Notifier(NpgsqlDataSource db, IEnumerable<IChannelType> types, Pres
             string to, language, argsJson;
             bool disabled;
             DateTimeOffset? inviteExpires;
+            EmailTheme theme;
             await using (var r = await find.ExecuteReaderAsync(ct))
             {
                 if (!await r.ReadAsync(ct)) return Stop.None; // sent, expired or deleted meanwhile
                 (kind, accountId, inviteId) = (r.GetString(0), r.IsDBNull(1) ? null : r.GetInt64(1), r.IsDBNull(2) ? null : r.GetInt64(2));
                 (to, language, argsJson, disabled) = (r.GetString(3), r.GetString(4), r.GetString(5), !r.IsDBNull(6) && r.GetBoolean(6));
                 inviteExpires = r.IsDBNull(7) ? null : r.GetFieldValue<DateTimeOffset>(7);
+                theme = EmailThemes.Parse(r.IsDBNull(8) ? null : r.GetString(8)); // no account (invite): the default
             }
             if (disabled && !AdminKinds.Contains(kind) || kind == "invite" && inviteExpires <= now)
             {
@@ -434,7 +440,7 @@ sealed class Notifier(NpgsqlDataSource db, IEnumerable<IChannelType> types, Pres
                 args["expires"] = Texts.Date(language, settings.DefaultTimeZone, inviteExpires!.Value);
                 await ExecAsync(conn, tx, "UPDATE invite SET token_hash = $2 WHERE id = $1", ct, inviteId!, hash);
             }
-            var message = new Message(MessageKind.Account, language, settings.DefaultTimeZone, null, null, null, null, [], 0, kind, link, args);
+            var message = new Message(MessageKind.Account, language, settings.DefaultTimeZone, null, null, null, null, [], 0, kind, link, args, theme);
 
             result = await SendAsync(type, s, to, message, now, ct);
             if (result.Status == SendStatus.Sent)
