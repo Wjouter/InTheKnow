@@ -26,7 +26,7 @@ No new dependency, service or endpoint.
 
 ## Technical Context
 
-**Language/Version**: C# on .NET 10 (backend), TypeScript with Svelte 5 / SvelteKit 2 (frontend).
+**Language/Version**: C# on .NET 11 (backend), TypeScript with Svelte 5 / SvelteKit 3 (frontend).
 
 **Primary Dependencies**: none new. BCL `System.Net.Mail` for the email (as 003/007), Npgsql, SvelteKit.
 
