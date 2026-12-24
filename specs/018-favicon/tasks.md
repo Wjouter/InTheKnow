@@ -24,7 +24,7 @@ The two stories share the design and the page head, so they are built together.
 ## Phase 2: Polish
 
 - [X] T006 Run every frontend check, look at the icon in a browser, and search the diff for real addresses and domains (constitution, principle II)
-- [ ] T007 The maintainer confirms the design (SC-002)
+- [X] T007 The maintainer confirms the design (SC-002)
 - [ ] T008 By hand, after the release: add the app to a phone's Home Screen, and open an unsubscribe link and look at its tab
 
 ## Dependencies & Execution Order
