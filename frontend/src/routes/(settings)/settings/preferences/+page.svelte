@@ -13,14 +13,15 @@
 	const s = submitter({ reset: false });
 	const r = $derived(refusal(form));
 	const homePage = $derived(r?.values?.homePage ?? data.homePage);
+	const emailTheme = $derived(r?.values?.emailTheme ?? data.emailTheme);
 </script>
 
 <svelte:head><title>{t.settings.preferences} · InTheKnow</title></svelte:head>
 
 <form method="POST" action="?/save" {@attach enhance(s.enhance)} class="stack">
 	<h2>{t.settings.preferences}</h2>
-	{#if formError(form, 'invalid_language', 'invalid_time_zone', 'invalid_home_page')}
-		<p class="notice error" role="alert">{formError(form, 'invalid_language', 'invalid_time_zone', 'invalid_home_page')}</p>
+	{#if formError(form, 'invalid_language', 'invalid_time_zone', 'invalid_email_theme', 'invalid_home_page')}
+		<p class="notice error" role="alert">{formError(form, 'invalid_language', 'invalid_time_zone', 'invalid_email_theme', 'invalid_home_page')}</p>
 	{/if}
 	<Field label={t.auth.language} id="language" error={fieldError(form, 'invalid_language')}>
 		{#snippet children({ id, describedby })}
@@ -39,6 +40,14 @@
 		{/snippet}
 	</Field>
 	<p class="muted">{t.preferences.emailsFollow}</p>
+	<!-- The account's email theme (012): for every email, on every device. Named emailTheme, never theme (research R7). -->
+	<fieldset class="stack" aria-describedby="email-theme-hint">
+		<legend>{t.preferences.emailTheme}</legend>
+		<p id="email-theme-hint" class="muted">{t.preferences.emailThemeHint}</p>
+		<label class="choice"><input type="radio" name="emailTheme" value="device" checked={emailTheme === 'device'} />{t.preferences.emailThemeDevice}</label>
+		<label class="choice"><input type="radio" name="emailTheme" value="light" checked={emailTheme === 'light'} />{t.preferences.emailThemeLight}</label>
+		<label class="choice"><input type="radio" name="emailTheme" value="dark" checked={emailTheme === 'dark'} />{t.preferences.emailThemeDark}</label>
+	</fieldset>
 	<fieldset class="stack">
 		<legend>{t.preferences.homePage}</legend>
 		<label class="choice"><input type="radio" name="homePage" value="changes" checked={homePage === 'changes'} />{t.preferences.homeChanges}</label>

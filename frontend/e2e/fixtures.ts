@@ -29,7 +29,8 @@ export const me = (language: Lang): Me => ({
 export const notificationSettings = (language: Lang): NotificationSettings => ({
 	language,
 	timeZone: null,
-	effectiveTimeZone: 'Europe/Amsterdam'
+	effectiveTimeZone: 'Europe/Amsterdam',
+	emailTheme: 'device'
 });
 
 export const calendars: Calendar[] = [

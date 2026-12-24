@@ -195,7 +195,7 @@ sign-up to the first signed-in page, and check every page on the way is dark and
 - Error pages (not found, not allowed, service unavailable) are dark too.
 - A screen the design has no dark twin for (the admin pages, about, the account email pages) uses the same
   colour set and the same component looks as the screens that do.
-- Emails are not part of this feature. They keep the layout of spec 007.
+- Emails are not part of this feature. They keep the layout of spec 007; their dark version is specs/012.
 - A browser that refuses to remember anything for the site (private window that is closed, storage blocked): the
   choice applies while it can and is forgotten afterwards; the app then follows the device again. Nothing breaks.
 - A remembered choice that is not one of the three known values (edited by hand, or left by an older version)
@@ -329,7 +329,7 @@ sign-up to the first signed-in page, and check every page on the way is dark and
   label of the phone bottom bar, the dark button's hover state, the toast text and the QR code.
 - The deeper magenta title band considered in the first sketch was dropped: the band keeps the brand magenta in
   both themes.
-- Emails are out of scope (spec 007 owns their look, including how mail apps recolour them).
+- Emails are out of scope (spec 007 owns their look; their dark version is specs/012).
 - The app has no pictures or logos that would need a dark version; the wordmark is text.
 - The contrast standard is the one the light theme already meets (spec 005, FR-043), so the existing automated
   accessibility checks are reused and run a second time in dark.

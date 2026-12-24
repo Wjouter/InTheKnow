@@ -52,23 +52,38 @@ sealed class EmailChannel(Settings settings) : IChannelType
         catch (Exception e) when (e is SocketException or IOException) { return new(SendStatus.TypeUnavailable, "unreachable"); }
     }
 
-    // The palette (specs/007 research R9): the only colours the HTML part uses. Tests check the contrast of TextPairs.
-    internal const string Ink = "#1d1d1b", Magenta = "#e20e80", LinkColor = "#c70b70", Body = "#3d3d3d", Muted = "#5a5a5a",
-        Page = "#f0f0f0", Card = "#ffffff", Border = "#e3e3e3", Box = "#f7f7f7",
-        AddedFg = "#16673a", AddedBg = "#e3f4ea", RemovedFg = "#a50d26", RemovedBg = "#fbe3e7", FieldFg = "#7a4a00", FieldBg = "#fdf0d9";
+    // The only colours the HTML part uses, in either palette (specs/007 research R9, specs/012 R4). Tests check the contrast of the pairs.
+    internal static readonly HashSet<string> Palette = [.. EmailPalette.Light.Colours, .. EmailPalette.Dark.Colours];
+    internal static readonly (string Fg, string Bg)[] TextPairs = [.. EmailPalette.Light.TextPairs, .. EmailPalette.Dark.TextPairs];
+    internal static readonly (string Fg, string Bg)[] LargeTextPairs = [.. EmailPalette.Light.LargeTextPairs, .. EmailPalette.Dark.LargeTextPairs];
 
-    // Text colour on background; the wordmark ("Know" on Page) is a logotype and exempt.
-    internal static readonly (string Fg, string Bg)[] TextPairs =
+    // The class hooks and the dark colour each one sets (specs/012 contracts/email-theme.md "Hooks"). Colours only, never layout (FR-004).
+    internal static (string Hook, (string Property, string Value)[] Set)[] Hooks(EmailPalette p) =>
     [
-        (Ink, Card), (Body, Card), (Body, Box), (LinkColor, Card), (Card, Magenta), (AddedFg, AddedBg), (RemovedFg, RemovedBg),
-        (FieldFg, FieldBg), (Muted, Card), (Muted, Page), (Muted, Box),
+        ("d-pg", [("background-color", p.Page)]),
+        ("d-cd", [("background-color", p.Card), ("border-color", p.Border)]),
+        ("d-bd", [("color", p.Body)]),
+        ("d-ik", [("color", p.Ink)]),
+        ("d-kn", [("color", p.Wordmark)]),
+        ("d-ln", [("color", p.Link)]),
+        ("d-mt", [("color", p.Muted)]),
+        ("d-rw", [("border-color", p.Border)]),
+        ("d-bx", [("background-color", p.Box)]),
+        ("d-ad", [("color", p.AddedFg), ("background-color", p.AddedBg)]),
+        ("d-rm", [("color", p.RemovedFg), ("background-color", p.RemovedBg)]),
+        ("d-fd", [("color", p.FieldFg), ("background-color", p.FieldBg)]),
+        ("d-lp", [("color", p.LowFg), ("background-color", p.LowBg)]),
     ];
-    internal static readonly HashSet<string> Palette = [Ink, Magenta, LinkColor, Body, Muted, Page, Card, Border, Box, AddedFg, AddedBg, RemovedFg, RemovedBg, FieldFg, FieldBg];
+
+    // Its own <style> element, so a mail app that drops it still keeps the phone rules in the first one (research R1).
+    static readonly string DarkBlock = "<style>@media (prefers-color-scheme:dark){"
+        + string.Concat(Hooks(EmailPalette.Dark).Select(h => $".{h.Hook}{{{string.Join(";", h.Set.Select(s => $"{s.Property}:{s.Value}!important"))}}}"))
+        + "}</style>";
 
     const string Font = "Lato,Helvetica,Arial,sans-serif", Mono = "Menlo,Consolas,'Courier New',monospace";
     const int MaxValueBytes = 200; // FR-022: each calendar value in the HTML, encoded, "…" included
 
-    // One email as contracts/messages.md describes it: multipart/alternative, text first, HTML with inline styles and one small <style> block.
+    // One email as contracts/messages.md describes it: multipart/alternative, text first, HTML with inline styles, one small <style> block and, in device mode, the dark <style> block (specs/012).
     internal static MailMessage Build(string target, Message m, EmailOptions o)
     {
         var (text, html, footer) = (new StringBuilder(), new StringBuilder(), new StringBuilder());
@@ -123,25 +138,29 @@ sealed class EmailChannel(Settings settings) : IChannelType
     }
 
     // The shell every kind shares (contracts/email-html.md "Document"): table layout, a 600px card, the footer below it.
-    const string Css = "<style>@media (max-width:480px){.px{padding:20px!important}.h1{font-size:24px!important}}:root{color-scheme:light;supported-color-schemes:light}a[x-apple-data-detectors]{color:inherit!important;text-decoration:none!important;font:inherit!important}</style>";
+    // Per theme (specs/012 contracts/email-theme.md §2): the scheme the metas and :root declare; only device mode adds the dark block.
+    static string Css(string scheme) => $"<style>@media (max-width:480px){{.px{{padding:20px!important}}.h1{{font-size:24px!important}}}}:root{{color-scheme:{scheme};supported-color-schemes:{scheme}}}a[x-apple-data-detectors]{{color:inherit!important;text-decoration:none!important;font:inherit!important}}</style>";
 
     static string Document(Message m, string subject, string body, string footer)
     {
-        if (footer != "") footer = $"<div style=\"max-width:600px;margin:0 auto;padding:16px 4px 0;text-align:left;font-size:12px;line-height:1.5;color:{Muted};word-break:break-word;overflow-wrap:anywhere\">{footer}</div>";
+        var p = EmailPalette.For(m.Theme);
+        var scheme = m.Theme switch { EmailTheme.Light => "light", EmailTheme.Dark => "dark", _ => "light dark" };
+        var dark = m.Theme == EmailTheme.Device ? DarkBlock : "";
+        if (footer != "") footer = $"<div class=\"d-mt\" style=\"max-width:600px;margin:0 auto;padding:16px 4px 0;text-align:left;font-size:12px;line-height:1.5;color:{p.Muted};word-break:break-word;overflow-wrap:anywhere\">{footer}</div>";
         return $$"""
         <!DOCTYPE html><html lang="{{m.Language}}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
         <meta name="x-apple-disable-message-reformatting"><meta name="format-detection" content="telephone=no,date=no,address=no,email=no">
-        <meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light">
-        {{Css}}
+        <meta name="color-scheme" content="{{scheme}}"><meta name="supported-color-schemes" content="{{scheme}}">
+        {{Css(scheme)}}{{dark}}
         <!--[if mso]><style>body,table,td,a{font-family:Arial,sans-serif}</style><![endif]--></head>
-        <body bgcolor="{{Page}}" style="margin:0;padding:0;background-color:{{Page}}">
-        <table role="presentation" width="100%" bgcolor="{{Page}}" cellspacing="0" cellpadding="0" border="0" style="background-color:{{Page}}"><tr><td align="center" style="padding:24px 12px;font-family:{{Font}}">
-        <div style="padding:0 0 16px;text-align:center;font-size:28px;line-height:1;font-weight:900;color:{{Ink}}">InThe<span style="color:{{Magenta}}">Know</span></div>
+        <body class="d-pg" bgcolor="{{p.Page}}" style="margin:0;padding:0;background-color:{{p.Page}}">
+        <table class="d-pg" role="presentation" width="100%" bgcolor="{{p.Page}}" cellspacing="0" cellpadding="0" border="0" style="background-color:{{p.Page}}"><tr><td align="center" style="padding:24px 12px;font-family:{{Font}}">
+        <div class="d-ik" style="padding:0 0 16px;text-align:center;font-size:28px;line-height:1;font-weight:900;color:{{p.Ink}}">InThe<span class="d-kn" style="color:{{p.Wordmark}}">Know</span></div>
         <!--[if mso]><table role="presentation" width="600" align="center"><tr><td><![endif]-->
-        <table role="presentation" width="100%" align="center" bgcolor="{{Card}}" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;margin:0 auto;background-color:{{Card}};border:1px solid {{Border}};border-radius:2px">
-        <tr><td height="4" bgcolor="{{Magenta}}" style="height:4px;font-size:0;line-height:0;background-color:{{Magenta}}">&nbsp;</td></tr>
-        <tr><td class="px" style="padding:32px;font-family:{{Font}};font-size:16px;line-height:1.5;color:{{Body}};text-align:left;word-break:break-word;overflow-wrap:anywhere">
-        <h1 class="h1" style="margin:0 0 24px;font-size:28px;line-height:1.25;font-weight:900;color:{{Ink}}">{{Encoder.Encode(subject)}}</h1>{{body}}</td></tr></table>
+        <table class="d-cd" role="presentation" width="100%" align="center" bgcolor="{{p.Card}}" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;margin:0 auto;background-color:{{p.Card}};border:1px solid {{p.Border}};border-radius:2px">
+        <tr><td height="4" bgcolor="{{p.Magenta}}" style="height:4px;font-size:0;line-height:0;background-color:{{p.Magenta}}">&nbsp;</td></tr>
+        <tr><td class="px d-bd" style="padding:32px;font-family:{{Font}};font-size:16px;line-height:1.5;color:{{p.Body}};text-align:left;word-break:break-word;overflow-wrap:anywhere">
+        <h1 class="h1 d-ik" style="margin:0 0 24px;font-size:28px;line-height:1.25;font-weight:900;color:{{p.Ink}}">{{Encoder.Encode(subject)}}</h1>{{body}}</td></tr></table>
         {{footer}}
         <!--[if mso]></td></tr></table><![endif]-->
         </td></tr></table></body></html>
@@ -188,6 +207,9 @@ sealed class EmailChannel(Settings settings) : IChannelType
         // Every character range allowed, so Dutch text and arrows stay readable; markup characters are still encoded.
         static string E(string s) => Encoder.Encode(s);
 
+        // The inline colours for this message's theme; the class hooks are written in every theme (research R3).
+        readonly EmailPalette P = EmailPalette.For(m.Theme);
+
         // E(s) cut to MaxValueBytes encoded, whole text elements only, so no character or entity is split (R8).
         static string Short(string s)
         {
@@ -210,7 +232,7 @@ sealed class EmailChannel(Settings settings) : IChannelType
         public void Paragraph(string s, bool muted = false)
         {
             text.Append(s).Append("\n\n");
-            html.Append("<p style=\"margin:0 0 16px").Append(muted ? $";color:{Muted}" : "").Append("\">").Append(E(s)).Append("</p>");
+            html.Append(muted ? "<p class=\"d-mt\" style=\"margin:0 0 16px" : "<p style=\"margin:0 0 16px").Append(muted ? $";color:{P.Muted}" : "").Append("\">").Append(E(s)).Append("</p>");
         }
 
         // After the card, not inside it (FR-008).
@@ -220,18 +242,18 @@ sealed class EmailChannel(Settings settings) : IChannelType
             footer.Append("<p style=\"margin:0 0 12px\">").Append(E(s)).Append("</p>");
         }
 
-        // Muted, not LinkColor: (Muted, Page) is a checked TextPairs pair (specs/008 research R4).
+        // Muted, not Link: (Muted, Page) is a checked TextPairs pair (specs/008 research R4).
         public void FooterLink(string label, string url)
         {
             text.Append(label).Append(": ").Append(url).Append("\n\n");
-            footer.Append($"<p style=\"margin:0 0 12px\"><a href=\"{E(url)}\" style=\"color:{Muted};text-decoration:underline\">{E(label)}</a></p>");
+            footer.Append($"<p style=\"margin:0 0 12px\"><a class=\"d-mt\" href=\"{E(url)}\" style=\"color:{P.Muted};text-decoration:underline\">{E(label)}</a></p>");
         }
 
         // A note in a grey box.
         public void Box(string s)
         {
             text.Append(s).Append("\n\n");
-            html.Append($"<table role=\"presentation\" width=\"100%\" bgcolor=\"{EmailChannel.Box}\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" style=\"margin:16px 0;background-color:{EmailChannel.Box}\"><tr><td style=\"padding:12px 16px\">")
+            html.Append($"<table class=\"d-bx\" role=\"presentation\" width=\"100%\" bgcolor=\"{P.Box}\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" style=\"margin:16px 0;background-color:{P.Box}\"><tr><td style=\"padding:12px 16px\">")
                 .Append(E(s)).Append("</td></tr></table>");
         }
 
@@ -248,20 +270,20 @@ sealed class EmailChannel(Settings settings) : IChannelType
         {
             text.Append(label).Append(":\n").Append(url).Append("\n\n");
             ButtonHtml(label, url);
-            html.Append($"<p style=\"margin:0 0 16px;font-size:14px;color:{Muted}\">").Append(E(T("account.linkFallback"))).Append("<br>").Append(Anchor(url, url)).Append("</p>");
+            html.Append($"<p class=\"d-mt\" style=\"margin:0 0 16px;font-size:14px;color:{P.Muted}\">").Append(E(T("account.linkFallback"))).Append("<br>").Append(Anchor(url, url)).Append("</p>");
         }
 
-        static string Anchor(string label, string url) =>
-            $"<a href=\"{E(url)}\" style=\"color:{LinkColor};text-decoration:underline\">{E(label)}</a>";
+        string Anchor(string label, string url) =>
+            $"<a class=\"d-ln\" href=\"{E(url)}\" style=\"color:{P.Link};text-decoration:underline\">{E(label)}</a>";
 
         // A bulletproof button: a coloured cell around a padded link (research R3).
-        void ButtonHtml(string label, string url) => html.Append($"<table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" style=\"margin:8px 0 16px\"><tr><td bgcolor=\"{Magenta}\" style=\"background-color:{Magenta};border-radius:4px;mso-padding-alt:12px 24px\">")
-            .Append($"<a href=\"{E(url)}\" style=\"display:inline-block;padding:12px 24px;line-height:20px;color:{Card};font-weight:700;text-decoration:none\">{E(label)}</a></td></tr></table>");
+        void ButtonHtml(string label, string url) => html.Append($"<table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" style=\"margin:8px 0 16px\"><tr><td bgcolor=\"{P.Magenta}\" style=\"background-color:{P.Magenta};border-radius:4px;mso-padding-alt:12px 24px\">")
+            .Append($"<a href=\"{E(url)}\" style=\"display:inline-block;padding:12px 24px;line-height:20px;color:{P.ButtonText};font-weight:700;text-decoration:none\">{E(label)}</a></td></tr></table>");
 
         public void Calendar(CalendarGroup g)
         {
             text.Append(g.Name).Append('\n').Append(T("changes.settings")).Append(": ").Append(g.SettingsUrl).Append("\n\n");
-            html.Append($"<h2 style=\"margin:24px 0 4px;font-size:20px;line-height:1.3;color:{Ink}\">").Append(Short(g.Name)).Append("</h2>")
+            html.Append($"<h2 class=\"d-ik\" style=\"margin:24px 0 4px;font-size:20px;line-height:1.3;color:{P.Ink}\">").Append(Short(g.Name)).Append("</h2>")
                 .Append("<p style=\"margin:0 0 8px;font-size:14px\">").Append(Anchor(T("changes.settings"), g.SettingsUrl)).Append("</p>");
             foreach (var item in g.Changes) Change(item);
             text.Append('\n');
@@ -275,26 +297,27 @@ sealed class EmailChannel(Settings settings) : IChannelType
             text.Append("- ").Append(title).Append('\n');
             foreach (var l in lines) text.Append("  ").Append(l).Append('\n');
 
-            var (label, fg, bg) = (c.Kind, item.LowPriority) switch
+            var (hook, fg, bg) = (c.Kind, item.LowPriority) switch
             {
-                (_, true) => (LabelText(c), Muted, Page),
-                ("added", _) => (LabelText(c), AddedFg, AddedBg),
-                ("removed", _) => (LabelText(c), RemovedFg, RemovedBg),
-                _ => (LabelText(c), FieldFg, FieldBg),
+                (_, true) => ("d-lp", P.LowFg, P.LowBg),
+                ("added", _) => ("d-ad", P.AddedFg, P.AddedBg),
+                ("removed", _) => ("d-rm", P.RemovedFg, P.RemovedBg),
+                _ => ("d-fd", P.FieldFg, P.FieldBg),
             };
+            var label = LabelText(c);
             var what = c.Kind switch
             {
                 "added" or "removed" => WhereOf(c) is { } w ? Short(w) : null,
                 _ when c.Field == "time" => null,
                 _ => $"{Short(Value(c.OldValue))} → {Short(Value(c.NewValue))}",
             };
-            html.Append($"<div style=\"border-top:1px solid {Border};padding:12px 0{(item.LowPriority ? $";color:{Muted}" : "")}\">")
-                .Append($"<span style=\"display:inline-block;padding:2px 6px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:{fg};background-color:{bg}\">").Append(E(label)).Append("</span> ")
-                .Append("<strong").Append(item.LowPriority ? "" : $" style=\"color:{Ink}\"").Append('>').Append(Short(c.EventName)).Append("</strong>");
+            html.Append($"<div class=\"d-rw{(item.LowPriority ? " d-mt" : "")}\" style=\"border-top:1px solid {P.Border};padding:12px 0{(item.LowPriority ? $";color:{P.Muted}" : "")}\">")
+                .Append($"<span class=\"{hook}\" style=\"display:inline-block;padding:2px 6px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:{fg};background-color:{bg}\">").Append(E(label)).Append("</span> ")
+                .Append("<strong").Append(item.LowPriority ? "" : $" class=\"d-ik\" style=\"color:{P.Ink}\"").Append('>').Append(Short(c.EventName)).Append("</strong>");
             if (item.LowPriority) html.Append(" <span>(").Append(E(T("changes.lowPriority"))).Append(")</span>");
             html.Append($"<div style=\"margin-top:6px;font-family:{Mono};font-size:14px\">").Append(Short(lines[0])).Append("</div>");
             if (what is not null) html.Append("<div style=\"margin-top:4px\">").Append(what).Append("</div>");
-            html.Append($"<div style=\"margin-top:4px;font-size:12px;color:{Muted}\">").Append(E(lines[2])).Append("</div></div>");
+            html.Append($"<div class=\"d-mt\" style=\"margin-top:4px;font-size:12px;color:{P.Muted}\">").Append(E(lines[2])).Append("</div></div>");
         }
 
         string LabelText(ChangeView c) => c.Kind switch
@@ -355,4 +378,38 @@ sealed class EmailChannel(Settings settings) : IChannelType
 
         string Date(DateTimeOffset t) => Texts.Date(m.Language, m.TimeZone, t);
     }
+}
+
+// One colour per role (specs/012 research R4). Light is 007's palette; Dark is the web app's dark set (spec 011).
+// ButtonText, Wordmark and LowFg/LowBg share a light value with another role but differ in dark.
+sealed record EmailPalette(string Ink, string Magenta, string Link, string Body, string Muted, string Page, string Card, string Border,
+                           string Box, string ButtonText, string Wordmark, string AddedFg, string AddedBg, string RemovedFg, string RemovedBg,
+                           string FieldFg, string FieldBg, string LowFg, string LowBg)
+{
+    public static readonly EmailPalette Light = new(Ink: "#1d1d1b", Magenta: "#e20e80", Link: "#c70b70", Body: "#3d3d3d", Muted: "#5a5a5a",
+        Page: "#f0f0f0", Card: "#ffffff", Border: "#e3e3e3", Box: "#f7f7f7", ButtonText: "#ffffff", Wordmark: "#e20e80",
+        AddedFg: "#16673a", AddedBg: "#e3f4ea", RemovedFg: "#a50d26", RemovedBg: "#fbe3e7", FieldFg: "#7a4a00", FieldBg: "#fdf0d9",
+        LowFg: "#5a5a5a", LowBg: "#f0f0f0");
+
+    // Blue is not used: the light email has no blue label (R4).
+    public static readonly EmailPalette Dark = new(Ink: "#f5f5f2", Magenta: "#e20e80", Link: "#ec51a7", Body: "#d4d4cf", Muted: "#a6a6a0",
+        Page: "#141413", Card: "#1c1c1a", Border: "#343431", Box: "#242422", ButtonText: "#ffffff", Wordmark: "#ec51a7",
+        AddedFg: "#6fd39a", AddedBg: "#11301e", RemovedFg: "#ff8d9b", RemovedBg: "#3a1519", FieldFg: "#f5b651", FieldBg: "#33240a",
+        LowFg: "#a6a6a0", LowBg: "#2c2c2a");
+
+    // "Always dark" has the dark colours inline; "same as my device" has the light ones inline and the dark ones in a media block.
+    public static EmailPalette For(EmailTheme theme) => theme == EmailTheme.Dark ? Dark : Light;
+
+    public IEnumerable<string> Colours =>
+        [Ink, Magenta, Link, Body, Muted, Page, Card, Border, Box, ButtonText, Wordmark, AddedFg, AddedBg, RemovedFg, RemovedBg, FieldFg, FieldBg, LowFg, LowBg];
+
+    // Text colour on its background, at least 4.5:1 (FR-005).
+    public (string Fg, string Bg)[] TextPairs =>
+    [
+        (Ink, Card), (Body, Card), (Body, Box), (Link, Card), (ButtonText, Magenta), (AddedFg, AddedBg), (RemovedFg, RemovedBg),
+        (FieldFg, FieldBg), (LowFg, LowBg), (Muted, Card), (Muted, Page), (Muted, Box),
+    ];
+
+    // The wordmark on the page, a logotype in large type: at least 3:1.
+    public (string Fg, string Bg)[] LargeTextPairs => [(Ink, Page), (Wordmark, Page)];
 }

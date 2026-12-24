@@ -182,7 +182,7 @@ public class OwnershipTests
         Assert.Equal(("email", "student@example.nl", "active", true), (channel["type"]!.GetValue<string>(), channel["target"]!.GetValue<string>(),
             channel["status"]!.GetValue<string>(), channel["accountAddress"]!.GetValue<bool>()));
 
-        Assert.Equal("""{"language":"nl","timeZone":null,"effectiveTimeZone":"Europe/Amsterdam"}""", (await s.JsonAsync("/api/me/notification-settings")).ToJsonString());
+        Assert.Equal("""{"language":"nl","timeZone":null,"effectiveTimeZone":"Europe/Amsterdam","emailTheme":"device"}""", (await s.JsonAsync("/api/me/notification-settings")).ToJsonString());
         var put = await s.Client.PutAsync("/api/me/notification-settings", new StringContent("""{"language":"en","timeZone":"America/New_York"}""", Encoding.UTF8, "application/json"), Ct);
         Assert.Equal(HttpStatusCode.OK, put.StatusCode);
         Assert.Equal([["en", "America/New_York"]], await d.Db.RowsAsync("SELECT language, time_zone FROM account WHERE id = $1", s.AccountId));

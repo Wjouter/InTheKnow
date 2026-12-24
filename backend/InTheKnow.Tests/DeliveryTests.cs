@@ -560,6 +560,34 @@ public class DeliveryTests
         Assert.Equal("nl", await d.TextAsync("SELECT language FROM channel_message WHERE sent_at IS NOT NULL"));
     }
 
+    // specs/012 FR-010, US3-5, US3-6: the email theme is read when the digest or test message is sent, not when it was queued.
+    [Theory, MemberData(nameof(Types))]
+    public async Task EmailThemeAtSendTime(string type)
+    {
+        await using var d = await DeliveryHost.CreateAsync(type);
+        await d.SubscribeAsync(d.S1, Url1);
+        var a = await d.AddActiveChannelAsync(d.S1, A);
+        await d.RecordChangesAsync(Url1, "mt-nl-edited.ics");
+        Assert.Equal(HttpStatusCode.OK, (await d.PutAsync(d.S1, "/api/me/notification-settings", """{"emailTheme":"dark"}""")).StatusCode);
+        await d.AdvanceAndNotifyAsync(d.Window);
+        var digest = d.To(A).Last(m => m.Kind == MessageKind.Changes);
+        Assert.Equal(EmailTheme.Dark, digest.Theme);
+        Assert.Contains("<meta name=\"color-scheme\" content=\"dark\">", EmailChannelTests.Render(digest).Html);
+
+        Assert.Equal(HttpStatusCode.Accepted, (await d.PostAsync(d.S1, $"/api/me/channels/{a}/test")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await d.PutAsync(d.S1, "/api/me/notification-settings", """{"emailTheme":"light"}""")).StatusCode);
+        await d.NotifyAsync(3);
+        Assert.Equal(EmailTheme.Light, d.To(A).Last(m => m.Kind == MessageKind.Test).Theme);
+
+        // A confirmation follows the account too.
+        var r = await d.PostAsync(d.S1, "/api/me/channels", new { type = d.C.Type, target = "c@example.nl" });
+        Assert.Equal(HttpStatusCode.Created, r.StatusCode);
+        await d.NotifyAsync(3);
+        Assert.Equal((MessageKind.Confirmation, EmailTheme.Light), (Assert.Single(d.To("c@example.nl")).Kind, d.To("c@example.nl")[0].Theme));
+        // Another account keeps the default.
+        Assert.Equal("device", (await d.Channels.GetSettingsAsync(d.S2.AccountId, TestContext.Current.CancellationToken)).EmailTheme);
+    }
+
     // Send attempt times, from the recorder.
     static List<DateTimeOffset> Attempts(DeliveryHost d)
     {

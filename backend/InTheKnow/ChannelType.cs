@@ -22,7 +22,17 @@ enum MessageKind { Confirmation, Changes, Test, Account }
 // Account: an account email of specs/004 contracts/account-emails.md, with its kind, optional link and non-secret args.
 sealed record Message(MessageKind Kind, string Language, TimeZoneInfo TimeZone, string? ConfirmUrl, string? DeclineUrl,
                       string? UnsubscribeUrl, string? SettingsUrl, IReadOnlyList<CalendarGroup> Calendars, int NotListed,
-                      string? AccountKind = null, string? Link = null, IReadOnlyDictionary<string, string>? Args = null);
+                      string? AccountKind = null, string? Link = null, IReadOnlyDictionary<string, string>? Args = null,
+                      EmailTheme Theme = EmailTheme.Device);
+
+// The account's email theme (specs/012 data-model.md): which colour versions an email carries.
+enum EmailTheme { Device, Light, Dark }
+
+static class EmailThemes
+{
+    // The stored or API string; anything else, null included, is the default.
+    public static EmailTheme Parse(string? s) => s switch { "light" => EmailTheme.Light, "dark" => EmailTheme.Dark, _ => EmailTheme.Device };
+}
 
 sealed record CalendarGroup(long CalendarId, string Name, string SettingsUrl, IReadOnlyList<ChangeItem> Changes);
 
