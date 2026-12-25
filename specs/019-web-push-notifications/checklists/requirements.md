@@ -1,4 +1,4 @@
-# Specification Quality Checklist: Mobile web notifications
+# Specification Quality Checklist: Mobile web notifications and InTheKnow as an app
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-12-25

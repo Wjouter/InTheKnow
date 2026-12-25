@@ -1,4 +1,4 @@
-# Feature Specification: Mobile web notifications
+# Feature Specification: Mobile web notifications and InTheKnow as an app
 
 **Feature Branch**: `claude/project-thread-m4jd8c`
 
@@ -23,6 +23,8 @@ out of scope).
   each have their own limit.
 - Q: Does a device come on top of email, does signing out stop it (but disuse not), are computers included, and may
   lesson names show on the lock screen? → A: Yes to all.
+- Q: Should InTheKnow present itself as an app that can be put on the Home Screen? → A: Yes. On a phone that supports it,
+  the app hints that it can be set up as an app and guides the user through it (User Story 5).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -145,6 +147,40 @@ nothing. Then remove the app from a phone, record a change, and check the device
 
 ---
 
+### User Story 5 - Set up InTheKnow as an app (Priority: P1)
+
+A student uses InTheKnow in their phone's browser. A small hint tells them they can put it on their Home Screen and use
+it like a real app. They tap it and a guide takes them through it, step by step, for the phone and browser they are
+using. From then on they open InTheKnow from its own icon, in its own window. The first time they do, the app points them
+to turning on notifications, so on an iPhone one path leads from the browser to the first notification.
+
+**Why this priority**: an app on the Home Screen is useful by itself, and on an iPhone it is the only way to get
+notifications (User Story 2). A student who never opens the Notifications page would otherwise not find out.
+
+**Independent Test**: open InTheKnow signed in on an iPhone and on an Android phone, follow the hint to the end, and
+check that the app opens from its icon in its own window. This works without any notification being sent.
+
+**Acceptance Scenarios**:
+
+1. **Given** a signed-in student on a phone or tablet, in a browser that can add InTheKnow to the Home Screen, **When**
+   they open one of the main pages (home, calendars, changes), **Then** a hint says that InTheKnow can be used as an app,
+   with a way to the guide and a way to dismiss it.
+2. **Given** the hint, **When** the student opens the guide, **Then** it shows the steps for their device and browser, in
+   order, with the names and symbols of the buttons as they appear on that device.
+3. **Given** a browser that lets a site start adding itself (such as Chrome on Android), **When** the student opens the
+   guide, **Then** it offers one button that does it, with the steps by hand as a fallback.
+4. **Given** the hint was dismissed, **When** the student comes back on that device, **Then** it does not appear again.
+   The guide can still be found from the settings page.
+5. **Given** InTheKnow opened from the Home Screen, **When** any page is shown, **Then** the hint to set it up as an app
+   does not appear.
+6. **Given** InTheKnow opened from the Home Screen for the first time, signed in, on a device without notifications,
+   **When** a main page is shown, **Then** a hint offers to turn on notifications and leads to the Notifications page. It
+   can be dismissed for good as well.
+7. **Given** a computer, a phone that cannot do this, or a visitor who is not signed in, **When** a page is opened,
+   **Then** there is no hint.
+
+---
+
 ### Edge Cases
 
 - **Phone off or without a connection**: the notification arrives when it is back, if that is within the retry window
@@ -155,6 +191,13 @@ nothing. Then remove the app from a phone, record a change, and check the device
 - **Permission prompt closed without an answer**: nothing changes and the button stays.
 - **Permission given, but registering fails** (no connection, or the limit of 5 devices): the page says so, the device is
   not listed as active, and the student can try again.
+- **Already on the Home Screen, but opened in the browser**: an iPhone does not tell the browser this, so the hint can
+  appear there. The student dismisses it once.
+- **Removed from the Home Screen later**: the browser may show the hint again if it was never dismissed; nothing else
+  changes there.
+- **A page opened inside another app** (such as a mail app's own browser): the guide says to open InTheKnow in the
+  phone's browser first, and there is no hint.
+- **A tablet that presents itself as a computer** (as an iPad does): it gets the hint and steps of a tablet.
 - **The same device turned on twice**: it stays one device in the list.
 - **InTheKnow in the browser and from the Home Screen on one phone, or two browsers on one computer**: these are separate
   devices. Each has its own permission, sign-in and place in the list.
@@ -216,6 +259,24 @@ nothing. Then remove the app from a phone, record a change, and check the device
 - **FR-014**: All new text MUST be available in English and Dutch, and the steps MUST be readable without pictures and at
   320 pixels wide.
 
+**InTheKnow as an app**
+
+- **FR-027**: The app MUST show a hint that it can be set up as an app when all of these hold: the visitor is signed in;
+  the device is a phone or tablet; its browser can add InTheKnow to the Home Screen; it was not opened from there; the hint
+  was not dismissed on this device; and the page is home, calendars or changes. Nowhere else may the hint appear.
+- **FR-028**: The hint MUST NOT cover content or block anything, and MUST be small enough that the page's own content
+  stays visible on a 320 pixels wide phone. Dismissing it MUST be permanent for that device and remembered only there.
+- **FR-029**: The guide MUST have its own address, MUST be linked from the hint, the settings page and the Notifications
+  page, and MUST show the steps for the device in use first, with the other kinds of device below. The Home Screen steps
+  of FR-011 to FR-013 and of this guide MUST be one and the same.
+- **FR-030**: Where the browser allows a site to start adding itself, the guide MUST offer a button for it. The app MUST
+  NOT start this by itself, and MUST NOT let the browser show its own offer next to our hint where that can be prevented.
+- **FR-031**: The guide MUST say in one or two sentences what the student gets: its own icon and window, and notifications.
+  It MUST NOT promise what the app does not do, such as working without a connection.
+- **FR-032**: When InTheKnow is open from the Home Screen, signed in, and notifications are not on for that device, the
+  app MUST hint once that they can be turned on. FR-028 applies. This hint MUST NOT appear when notifications are not
+  available (FR-025), when the student refused permission, or when they removed that device themselves.
+
 **Managing and stopping**
 
 - **FR-015**: The Notifications page MUST list devices with a recognisable name, status, time of the last notification
@@ -272,8 +333,12 @@ nothing. Then remove the app from a phone, record a change, and check the device
 - **SC-005**: For each way of ending a session in FR-017 and FR-018, 0 changes recorded afterwards appear on that device.
 - **SC-006**: In a search of the logs, API responses and pages after a full test run, 0 delivery addresses are found.
 - **SC-007**: With this channel type not configured, all existing tests pass and no student sees an offer to turn it on.
-- **SC-008**: Every state of the Notifications page (FR-011) is readable in both languages, in the light and dark theme,
+- **SC-008**: Every state of the Notifications page (FR-011), the guide and the hints are readable in both languages, in the light and dark theme,
   at 320 pixels wide without sideways scrolling.
+- **SC-009**: Somebody who has not seen the feature gets from the hint to InTheKnow open from its own icon within 2
+  minutes on an iPhone and within 1 minute on Android, by following only the guide.
+- **SC-010**: On every device and page where FR-027 and FR-032 do not allow a hint, 0 hints appear; and 0 appear after
+  dismissing them.
 
 ## Assumptions
 
@@ -284,6 +349,10 @@ nothing. Then remove the app from a phone, record a change, and check the device
   issue and the browser compatibility data of MDN.
 - **Limit of 5 devices**: the same number as for email addresses, enough for a phone, a tablet and a few browsers. It can
   be raised later without changing behaviour.
+- **Set up as an app**: this is the website on the Home Screen, not a separate app. Signing in, pages and updates are the
+  same as in the browser.
+- **Steps go out of date**: phone makers move these buttons now and then (Safari's share button, for example). The steps
+  are written for the versions that are current when this is built, and corrected by hand later.
 - **In addition to email**: a device does not replace email. An account keeps its own address, and the student decides
   whether to pause it.
 - **Names on the lock screen**: a notification shows the lesson and the change, because that is what makes it useful.
@@ -294,5 +363,5 @@ nothing. Then remove the app from a phone, record a change, and check the device
   removes the app gets nothing until they return, as with a failing email address today.
 - **Depends on**: HTTPS on the deployed site, which it has, and the icon of spec 018, in the sizes that phones need.
 - **Out of scope**: an app in the App Store or Google Play; using InTheKnow without a connection; a number on the app's
-  icon; buttons or replies inside a notification; quiet hours; choosing per calendar which channel it uses; a banner on
-  other pages to promote this; webhooks.
+  icon; buttons or replies inside a notification; quiet hours; choosing per calendar which channel it uses; pausing
+  all devices with one button; a hint to install InTheKnow on a computer; webhooks.
