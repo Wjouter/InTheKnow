@@ -65,7 +65,7 @@ specs/019-web-push-notifications/
 ├── plan.md, research.md, data-model.md, quickstart.md
 ├── contracts/api.md       # routes, fields, configuration
 ├── contracts/device.md    # message, worker, page states, guide, hints
-└── tasks.md               # /speckit-tasks, not made yet
+└── tasks.md               # the work, by user story
 ```
 
 ### Source Code (repository root)
