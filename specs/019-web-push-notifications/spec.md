@@ -180,8 +180,8 @@ check that the app opens from its icon in its own window. This works without any
 6. **Given** InTheKnow opened from the Home Screen for the first time, signed in, on a device without notifications,
    **When** a main page is shown, **Then** a hint offers to turn on notifications and leads to the Notifications page. It
    can be dismissed for good as well.
-7. **Given** a computer, a phone that is known not to support this, or a visitor who is not signed in, **When** a page is opened,
-   **Then** there is no hint.
+7. **Given** a computer, a phone that is known not to support this, or a visitor who is not signed in, **When** a page
+   is opened, **Then** there is no hint.
 8. **Given** a phone of which the app cannot tell whether it supports this, **When** a main page is opened, **Then** the
    hint is shown.
 
@@ -228,8 +228,8 @@ check that the app opens from its icon in its own window. This works without any
 - **FR-001**: A signed-in student MUST be able to turn on notifications for the device they are using, from the
   Notifications page, on every device and browser that supports web notifications: phones, tablets and computers.
 - **FR-002**: The app MUST NOT ask for the browser's permission by itself; only a tap on the button may do that.
-- **FR-003**: A device MUST be a notification channel as spec 003 defines it, of a new type next to email. Which changes are sent, combining, time zone, language, retries and delivery status
-  MUST work as they do for email (003 FR-003).
+- **FR-003**: A device MUST be a notification channel as spec 003 defines it, of a new type next to email. Which changes
+  are sent, combining, time zone, language, retries and delivery status MUST work as they do for email (003 FR-003).
 - **FR-003a**: An account MUST be able to have up to 5 devices and, separately, up to 5 email addresses; neither counts
   toward the limit of the other. This replaces the single limit of 5 channels in 003 FR-001.
 - **FR-004**: A device MUST become active as soon as the student allows notifications on it. It needs no separate
@@ -268,21 +268,24 @@ check that the app opens from its icon in its own window. This works without any
 **InTheKnow as an app**
 
 - **FR-027**: The app MUST show a hint that it can be set up as an app when all of these hold: the visitor is signed in;
-  the device is a phone or tablet; its browser is not known to be unable to add InTheKnow to the Home Screen (FR-033); it was not opened from there; the hint
-  was not dismissed on this device; and the page is home, calendars or changes. Nowhere else may the hint appear.
+  the device is a phone or tablet; its browser is not known to be unable to add InTheKnow to the Home Screen (FR-033);
+  it was not opened from there; the hint was not dismissed on this device; and the page is home, calendars or changes.
+  Nowhere else may the hint appear.
 - **FR-028**: The hint MUST NOT cover content or block anything, and MUST be small enough that the page's own content
   stays visible on a 320 pixels wide phone. Dismissing it MUST be permanent for that device and remembered only there.
 - **FR-029**: The guide MUST have its own address and its own permanent entry in the settings, there on every device and
-  whether or not a hint was shown or dismissed. It MUST also be linked from the hint and the Notifications page. Dismissing
-  the hint MUST tell the student that the guide is in the settings. The guide MUST show the steps for the device in use first, with the other kinds of device below. The Home Screen steps
-  of FR-011 to FR-013 and of this guide MUST be one and the same.
+  whether or not a hint was shown or dismissed. It MUST also be linked from the hint and the Notifications page.
+  Dismissing the hint MUST tell the student that the guide is in the settings. The guide MUST show the steps for the
+  device in use first, with the other kinds of device below. The Home Screen steps of FR-011 to FR-013 and of this guide
+  MUST be one and the same.
 - **FR-030**: Where the browser allows a site to start adding itself, the guide MUST offer a button for it. The app MUST
   NOT start this by itself, and MUST NOT let the browser show its own offer next to our hint where that can be prevented.
-- **FR-031**: The guide MUST say in one or two sentences what the student gets: its own icon and window, and notifications.
-  It MUST NOT promise what the app does not do, such as working without a connection.
+- **FR-031**: The guide MUST say in one or two sentences what the student gets: its own icon and window, and
+  notifications. It MUST NOT promise what the app does not do, such as working without a connection.
 - **FR-032**: When InTheKnow is open from the Home Screen, signed in, and notifications are not on for that device, the
   app MUST hint once that they can be turned on. FR-028 applies. This hint MUST NOT appear when the device is known not
-  to support notifications (FR-033), when they are not available (FR-025), when the student refused permission, or when they removed that device themselves.
+  to support notifications (FR-033), when they are not available (FR-025), when the student refused permission, or when
+  they removed that device themselves.
 
 - **FR-033**: For setting up the app and for notifications, the app MUST tell three cases apart on the device in use:
   - *supported*: hints, buttons and settings are shown as described above;
@@ -347,8 +350,8 @@ check that the app opens from its icon in its own window. This works without any
 - **SC-005**: For each way of ending a session in FR-017 and FR-018, 0 changes recorded afterwards appear on that device.
 - **SC-006**: In a search of the logs, API responses and pages after a full test run, 0 delivery addresses are found.
 - **SC-007**: With this channel type not configured, all existing tests pass and no student sees an offer to turn it on.
-- **SC-008**: Every state of the Notifications page (FR-011), the guide and the hints are readable in both languages, in the light and dark theme,
-  at 320 pixels wide without sideways scrolling.
+- **SC-008**: Every state of the Notifications page (FR-011), the guide and the hints are readable in both languages, in
+  the light and dark theme, at 320 pixels wide without sideways scrolling.
 - **SC-009**: Somebody who has not seen the feature gets from the hint to InTheKnow open from its own icon within 2
   minutes on an iPhone and within 1 minute on Android, by following only the guide.
 - **SC-010**: On every device and page where FR-027 and FR-032 do not allow a hint, 0 hints appear; and 0 appear after
