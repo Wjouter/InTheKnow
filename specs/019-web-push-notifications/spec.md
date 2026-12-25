@@ -25,6 +25,10 @@ out of scope).
   lesson names show on the lock screen? → A: Yes to all.
 - Q: Should InTheKnow present itself as an app that can be put on the Home Screen? → A: Yes. On a phone that supports it,
   the app hints that it can be set up as an app and guides the user through it (User Story 5).
+- Q: Must Android users also set up the app before they can turn on notifications? → A: No. It is recommended to everyone
+  and needed only on iPhone and iPad, where Apple requires it.
+- Q: What if a device may not support something? → A: Known not to: no hint, and a short text with the reason in the
+  place of the setting. Not sure: treat it as supported (FR-033).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -176,8 +180,10 @@ check that the app opens from its icon in its own window. This works without any
 6. **Given** InTheKnow opened from the Home Screen for the first time, signed in, on a device without notifications,
    **When** a main page is shown, **Then** a hint offers to turn on notifications and leads to the Notifications page. It
    can be dismissed for good as well.
-7. **Given** a computer, a phone that cannot do this, or a visitor who is not signed in, **When** a page is opened,
+7. **Given** a computer, a phone that is known not to support this, or a visitor who is not signed in, **When** a page is opened,
    **Then** there is no hint.
+8. **Given** a phone of which the app cannot tell whether it supports this, **When** a main page is opened, **Then** the
+   hint is shown.
 
 ---
 
@@ -262,7 +268,7 @@ check that the app opens from its icon in its own window. This works without any
 **InTheKnow as an app**
 
 - **FR-027**: The app MUST show a hint that it can be set up as an app when all of these hold: the visitor is signed in;
-  the device is a phone or tablet; its browser can add InTheKnow to the Home Screen; it was not opened from there; the hint
+  the device is a phone or tablet; its browser is not known to be unable to add InTheKnow to the Home Screen (FR-033); it was not opened from there; the hint
   was not dismissed on this device; and the page is home, calendars or changes. Nowhere else may the hint appear.
 - **FR-028**: The hint MUST NOT cover content or block anything, and MUST be small enough that the page's own content
   stays visible on a 320 pixels wide phone. Dismissing it MUST be permanent for that device and remembered only there.
@@ -275,8 +281,15 @@ check that the app opens from its icon in its own window. This works without any
 - **FR-031**: The guide MUST say in one or two sentences what the student gets: its own icon and window, and notifications.
   It MUST NOT promise what the app does not do, such as working without a connection.
 - **FR-032**: When InTheKnow is open from the Home Screen, signed in, and notifications are not on for that device, the
-  app MUST hint once that they can be turned on. FR-028 applies. This hint MUST NOT appear when notifications are not
-  available (FR-025), when the student refused permission, or when they removed that device themselves.
+  app MUST hint once that they can be turned on. FR-028 applies. This hint MUST NOT appear when the device is known not
+  to support notifications (FR-033), when they are not available (FR-025), when the student refused permission, or when they removed that device themselves.
+
+- **FR-033**: For setting up the app and for notifications, the app MUST tell three cases apart on the device in use:
+  - *supported*: hints, buttons and settings are shown as described above;
+  - *known not to be supported*: no hint is shown, and in the place of the button or setting stands a short text that it
+    is not available on this device and why (for example "Your iPhone needs iOS 16.4 or later");
+  - *not sure*: treated as supported. When it then turns out not to work, the app MUST say so in the same place and point
+    to the steps in the guide, and MUST NOT leave the student with a button that does nothing.
 
 **Managing and stopping**
 
