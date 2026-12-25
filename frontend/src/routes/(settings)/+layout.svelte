@@ -15,7 +15,8 @@
 			{ href: '/settings/account', label: t.settings.account },
 			{ href: '/settings/security', label: t.settings.security },
 			{ href: '/settings/preferences', label: t.settings.preferences },
-			{ href: '/notifications', label: t.settings.notifications }
+			{ href: '/notifications', label: t.settings.notifications },
+			{ href: '/settings/app', label: t.settings.app }
 		]}
 	>
 		{@render children()}

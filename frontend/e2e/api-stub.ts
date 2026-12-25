@@ -16,7 +16,7 @@ const get: Record<string, (lang: Lang, id: number) => unknown> = {
 	'/api/me/calendars/{id}/notifications': () => f.calendarNotifications,
 	'/api/me/presets': () => ({ items: f.presets }),
 	'/api/me/channels': () => ({ items: f.channels }),
-	'/api/me/channel-types': () => ({ items: [{ type: 'email' }] }),
+	'/api/me/channel-types': () => ({ items: [{ type: 'email' }, { type: 'web-push', publicKey: f.pushKey }] }),
 	'/api/me/sessions': () => ({ items: f.sessions }),
 	'/api/me/methods': () => ({ items: f.methods }),
 	'/api/admin/channel-types': () => ({ items: f.channelTypes }),
@@ -42,6 +42,9 @@ const adminRefusals: Record<string, [status: number, reason: string]> = {
 /** `stepup-` tokens that confirmed the password. */
 const confirmed = new Set<string>();
 
+/** `device-` tokens that turned on notifications, and what the browser sent. */
+const devices = new Set<string>();
+
 const port = Number(process.env.STUB_PORT ?? 5199);
 
 createServer(async (req, res) => {
@@ -50,7 +53,7 @@ createServer(async (req, res) => {
 	const route = url.pathname.replace(/\/\d+(?=\/|$)/g, '/{id}');
 	// The frontend sends the session cookie as a bearer token; its value picks the account's language.
 	const token = /^Bearer (.+)$/.exec(req.headers.authorization ?? '')?.[1];
-	const lang: Lang = token === 'nl' ? 'nl' : 'en';
+	const lang: Lang = token?.split('-').includes('nl') ? 'nl' : 'en';
 	const kind = token?.split('-')[0] ?? '';
 	const send = (status: number, body?: unknown) => {
 		res.writeHead(status, { 'content-type': 'application/json' });
@@ -70,6 +73,20 @@ createServer(async (req, res) => {
 	if (kind === 'badrule' && req.method === 'PUT' && route === '/api/me/calendars/{id}/filter') {
 		return send(400, { reason: 'invalid_rules', rule: 1 });
 	}
+	// 019: turning on and linking the device of this session.
+	if (kind === 'nopush' && route === '/api/me/channel-types') return send(200, { items: [{ type: 'email' }] });
+	if (route === '/api/me/devices' || route === '/api/me/devices/link') {
+		const sent = JSON.parse(await text(req));
+		if (typeof sent.endpoint !== 'string' || typeof sent.p256dh !== 'string' || typeof sent.auth !== 'string') return send(400, { reason: 'invalid_device' });
+		if (route === '/api/me/devices/link') return send(200, { linked: devices.has(token!) });
+		if (kind === 'full') return send(409, { reason: 'channel_limit' });
+		devices.add(token!);
+		return send(201, f.currentDevice);
+	}
+	if (kind === 'device' && route === '/api/me/channels') {
+		return send(200, { items: devices.has(token!) ? [...f.channels, f.currentDevice] : f.channels });
+	}
+	if (kind === 'device' && req.method === 'DELETE' && route === '/api/me/channels/{id}') devices.delete(token!);
 	if (route === '/api/me/reauthenticate') {
 		if (JSON.parse(await text(req)).password !== f.password) return send(400, { reason: 'password_incorrect' });
 		confirmed.add(token!);

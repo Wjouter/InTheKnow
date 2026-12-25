@@ -4,6 +4,7 @@
 	import Sun from '@lucide/svelte/icons/sun';
 	import { page } from '$app/state';
 	import { dicts } from '#lib/i18n/index.ts';
+	import { cancelFirst } from '#lib/push.ts';
 	import { setTheme } from '#lib/theme.ts';
 	import { navItems } from './nav';
 
@@ -25,7 +26,7 @@
 					{/each}
 				</ul>
 			</nav>
-			<form method="POST" action="/sign-out" class="end">
+			<form method="POST" action="/sign-out" class="end" onsubmit={cancelFirst}>
 				<button type="submit" class="plain"><LogOut size={18} aria-hidden="true" />{t.nav.signOut}</button>
 			</form>
 		{:else}

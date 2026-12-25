@@ -43,6 +43,13 @@ sealed class NotificationsOptions
     public string PublicBaseUrl { get; set; } = "";
     public string FrontendBaseUrl { get; set; } = "";
     public EmailOptions Email { get; set; } = new();
+    public WebPushOptions WebPush { get; set; } = new();
+}
+
+// specs/019 contracts/api.md § Configuration. Empty: notifications on devices are not available.
+sealed class WebPushOptions
+{
+    public string PrivateKey { get; set; } = "";
 }
 
 sealed class EmailOptions
@@ -144,6 +151,12 @@ sealed class Settings
         Require(e.FromName is { Length: >= 1 and <= 100 } && !e.FromName.Any(char.IsControl),
             n + "Email:FromName must be 1 to 100 characters without control characters");
         Require(e.MaxMessagesPerMinute >= 1, n + "Email:MaxMessagesPerMinute must be at least 1");
+        if (no.WebPush.PrivateKey != "")
+        {
+            using var key = WebPushChannel.ParseKey(no.WebPush.PrivateKey);
+            Require(key is not null, n + "WebPush:PrivateKey is not a key made by the make-push-key command");
+            Require(BaseUrl(no.PublicBaseUrl), n + "PublicBaseUrl must be an origin only (https://host[:port], no path, trailing slash, query or fragment; http only on localhost) when web push is configured");
+        }
         if (e.Host == "") log.LogWarning("Email is not configured: account confirmation, reset and invite emails wait until it is");
 
         // specs/004 contracts/configuration.md.

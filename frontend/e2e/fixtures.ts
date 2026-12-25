@@ -141,9 +141,18 @@ export const calendarNotifications: CalendarNotifications = {
 };
 
 export const channels: Channel[] = [
-	{ id: 1, type: 'email', target: 'admin@example.com', status: 'active', failureReason: null, lastMessageAt: '2026-11-15T08:00:00Z', accountAddress: true },
-	{ id: 2, type: 'email', target: 'other@example.com', status: 'failing', failureReason: 'bounced', lastMessageAt: null, accountAddress: false }
+	{ id: 1, type: 'email', target: 'admin@example.com', status: 'active', failureReason: null, lastMessageAt: '2026-11-15T08:00:00Z', accountAddress: true, current: false },
+	{ id: 2, type: 'email', target: 'other@example.com', status: 'failing', failureReason: 'bounced', lastMessageAt: null, accountAddress: false, current: false },
+	{ id: 3, type: 'web-push', target: 'Chrome on Android', status: 'active', failureReason: null, lastMessageAt: '2026-11-15T08:00:00Z', accountAddress: false, current: false },
+	{ id: 4, type: 'web-push', target: 'InTheKnow app on iOS', status: 'failing', failureReason: 'device_gone', lastMessageAt: null, accountAddress: false, current: false }
 ];
+
+/** The device a browser test turns on. */
+export const currentDevice: Channel = {
+	id: 5, type: 'web-push', target: 'Chrome on Android', status: 'active', failureReason: null, lastMessageAt: null, accountAddress: false, current: true
+};
+/** The public key of RFC 8291's example: any valid key will do. */
+export const pushKey = 'BP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A8';
 
 export const sessions: Session[] = [
 	{ id: 1, device: 'Firefox on Linux', createdAt: '2026-11-01T08:00:00Z', lastUsedAt: '2026-11-16T08:00:00Z', current: true },
