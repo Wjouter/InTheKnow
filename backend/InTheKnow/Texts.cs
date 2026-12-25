@@ -29,6 +29,11 @@ static class Texts
             ["test.body"] = "This is a test notification from InTheKnow. It contains no changes.",
             ["test.settings"] = "Notification settings",
 
+            // Notifications on devices (specs/019 contracts/device.md § Message).
+            ["push.changed"] = "{0} changed",
+            ["push.test.title"] = "Notifications work",
+            ["push.test.body"] = "Timetable changes will appear here.",
+
             ["kind.added"] = "Added",
             ["kind.removed"] = "Removed",
             ["kind.name"] = "Name",
@@ -125,6 +130,10 @@ static class Texts
             ["test.body"] = "Dit is een testmelding van InTheKnow. Er staan geen wijzigingen in.",
             ["test.settings"] = "Meldingsinstellingen",
 
+            ["push.changed"] = "{0} gewijzigd",
+            ["push.test.title"] = "Meldingen werken",
+            ["push.test.body"] = "Roosterwijzigingen verschijnen hier.",
+
             ["kind.added"] = "Toegevoegd",
             ["kind.removed"] = "Verwijderd",
             ["kind.name"] = "Naam",
@@ -205,8 +214,8 @@ static class Texts
     public static string Format(string language, string key, params object[] args) =>
         string.Format(Culture(language), Get(language, key), args);
 
-    public static string Date(string language, TimeZoneInfo zone, DateTimeOffset t) =>
-        TimeZoneInfo.ConvertTime(t, zone).ToString("ddd d MMM yyyy HH:mm", Culture(language));
+    public static string Date(string language, TimeZoneInfo zone, DateTimeOffset t, bool year = true) =>
+        TimeZoneInfo.ConvertTime(t, zone).ToString(year ? "ddd d MMM yyyy HH:mm" : "ddd d MMM HH:mm", Culture(language));
 
     // IANA ids only: on Linux .NET also resolves Windows ids, which are rejected (research R9).
     public static TimeZoneInfo? FindTimeZone(string id) =>

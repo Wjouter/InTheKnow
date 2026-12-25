@@ -72,11 +72,11 @@ public class ChannelsTests
 
         await Rejected("target_taken", "email", "A@Example.NL");
         Assert.Null((await f.Channels.AddAsync(f.S2, "email", "a@example.nl", Ct)).Error); // another subscriber may
-        for (var i = 0; i < 4; i++) await f.AddAsync(f.S1, $"{i}@example.nl");
+        for (var i = 0; i < 5; i++) await f.AddAsync(f.S1, $"{i}@example.nl"); // of another type, which has its own limit (019 FR-003a)
         await Rejected("channel_limit", "test", "x@example.nl");
         await Rejected("target_taken", "email", "a@example.nl"); // the unique index fails before the limit
-        Assert.Equal(5, await f.Db.ScalarAsync("SELECT count(*) FROM channel WHERE subscriber = $1", f.S1));
-        Assert.Equal(6, await f.Db.ScalarAsync("SELECT count(*) FROM channel_message"));
+        Assert.Equal(6, await f.Db.ScalarAsync("SELECT count(*) FROM channel WHERE subscriber = $1", f.S1));
+        Assert.Equal(7, await f.Db.ScalarAsync("SELECT count(*) FROM channel_message"));
     }
 
     [Fact]

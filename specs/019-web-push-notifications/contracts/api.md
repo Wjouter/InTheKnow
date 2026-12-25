@@ -23,7 +23,7 @@ Turns on notifications for the device of this session.
 ```
 
 `201` returns the `Channel`, `active` and `current`. A first notification is queued. The device that this session had, and
-any device with this address, on whichever account, is replaced. The name comes from the `User-Agent` header.
+any entry this account has for this address, is reused as the same entry; on another account it is removed. The name comes from the `User-Agent` header.
 
 | Status | `reason` |
 |---|---|

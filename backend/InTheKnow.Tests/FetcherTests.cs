@@ -31,7 +31,7 @@ public class FetcherTests
     [InlineData("172.32.0.1", false)]
     [InlineData("100.128.0.1", false)]
     [InlineData("2001:4860:4860::8888", false)]
-    public void IsBlocked(string address, bool blocked) => Assert.Equal(blocked, Fetcher.IsBlocked(IPAddress.Parse(address)));
+    public void IsBlocked(string address, bool blocked) => Assert.Equal(blocked, PublicOnly.IsBlocked(IPAddress.Parse(address)));
 
     [Theory]
     [InlineData("file:///etc/passwd", "unsupported_scheme")]

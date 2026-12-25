@@ -29,6 +29,8 @@ out of scope).
   and needed only on iPhone and iPad, where Apple requires it.
 - Q: What if a device may not support something? → A: Known not to: no hint, and a short text with the reason in the
   place of the setting. Not sure: treat it as supported (FR-033).
+- Q: What does a notification about several changes show? → A: What changed, on a line per change, so that a long press
+  shows it without opening the app; not only the names of the events (FR-006).
 - Q: Which devices come first? → A: Android and iPhone/iPad have the same, highest priority. Computers come after them
   (User Story 6).
 
@@ -52,7 +54,8 @@ account's calendars, and check that the notification appears and opens the right
 2. **Given** an active device and a closed app, **When** a change that the student's filter does not hide becomes due,
    **Then** the device shows a notification with the event's name, what changed and which calendar it is from.
 3. **Given** several changes in one collection window (003 FR-014), **When** the window ends, **Then** the device shows
-   one notification that says how many changes there are and names the first ones.
+   one notification that says how many changes there are and shows what changed for each of the first ones, on a line
+   of its own; expanding it (such as a long press on an iPhone) shows them without opening the app.
 4. **Given** a notification about one change, **When** it is tapped, **Then** that change opens. **Given** one about
    several changes, **Then** the list of changes opens.
 5. **Given** a student who is signed out when they tap a notification, **When** they sign in, **Then** they land on the
@@ -274,7 +277,10 @@ and opens the change when clicked.
 
 - **FR-006**: A notification about one change MUST show the event's name, what changed (old and new value for a changed
   field; date and time for an added, removed or moved event) and the calendar's name (003 FR-019a). Several changes in
-  one message MUST give one notification with their number and the first ones that fit.
+  one message MUST give one notification with their number and a line for each of the first ones that fit: the event's name
+  and what changed (old and new value; for an added or removed event, that and its date and time). Changes that would give
+  the same line MUST share it, with their number. The rest are counted at the end ("and 12 more changes"). How many
+  lines a phone shows, before and after expanding, is up to the phone.
 - **FR-007**: A notification MUST be in the account's language and time zone (003 FR-017, FR-018a). It MUST mark a single
   low-priority change as low priority.
 - **FR-008**: A notification MUST be cut to the size that all supported phones accept, at a readable point. The event's

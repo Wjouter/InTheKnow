@@ -108,9 +108,21 @@ messages.
 ## R8. The text of a notification (FR-006 to FR-008)
 
 **Decision**: the server makes the finished text (title, body, language, path) from the same `Message`, `Texts` and format
-functions as the email. The limit is 4 KB encrypted (Apple's documentation), which leaves 3,993 bytes. Title and body are
-cut to 100 and 300 characters, at a word, with an ellipsis: far below the limit even in four-byte characters, and more than
-a lock screen shows.
+functions as the email. The limit is 4 KB encrypted (Apple's documentation), which leaves 3,993 bytes. The title
+is cut to 100 characters, one change to about 300, and several changes to 10 lines of 90, at a word, with an ellipsis: together
+below the limit whatever the characters are.
+
+A line says what changed, not only which event, because a phone shows more of the text after a long press (Wouter,
+2026-12-25). Apple and Google do not document how many lines they show, so that is looked at on real phones
+([quickstart.md](./quickstart.md) step 6).
+
+**Form**: follows Apple's
+[guideline](https://developer.apple.com/design/human-interface-guidelines/notifications) (short title, readable at a glance, no
+app name, no full stop) and Android's
+[guide](https://developer.android.com/design/ui/mobile/guides/home-screen/notifications) (title of about 30 characters that stays
+on one line, most important first; about 40 characters of text before expanding; nothing said twice). So the kind of change comes
+before the event's name, the first line of text is the change itself, and dates have no year. Both let the phone cut a text; the
+app only cuts for the size limit above.
 
 **Rationale**: the browser then needs no translations, dates or time zones, and email and notification cannot differ.
 

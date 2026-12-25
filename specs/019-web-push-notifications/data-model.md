@@ -32,7 +32,7 @@ At most one device per session: `UNIQUE (session_id)`.
 | none | turned on, on the device itself | `active`, and a `test` message is queued |
 | `active` | paused / resumed, from any device of the account | `paused` / `active` |
 | `active` | the delivery service says the device is gone | `failing`, reason `device_gone` |
-| `failing` | turned on again on that device | replaced by a new `active` one |
+| `failing` | turned on again on that device | `active`, the same entry |
 | `failing` for 30 days | clean-up (FR-020) | deleted |
 | any | removed; signed out; session ended; account-wide sign-out; turned on for, or used by, another account; account deleted | deleted |
 | any | session lapsed through disuse | unchanged, `session_id` null |

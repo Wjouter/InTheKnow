@@ -12,6 +12,7 @@
   four known delivery services (R5).
 - **Stopping** is done by the database: a device hangs on its session, so ending the session removes it, whichever code does
   that. Only the clean-up of unused sessions lets go of the device first (R3).
+- **The text** says what changed on every line, so that a long press shows it without opening the app (R8).
 - **In the browser**: one small script shows the notification and opens it (R9). A manifest and icons make InTheKnow an app
   (R10). One tested function decides what this device can do, which drives the page, the guide and the hints (R11).
 - **The operator** makes one key with a new command. Without it, nothing changes for anybody (R13).
@@ -76,6 +77,7 @@ backend/InTheKnow/
 ├── WebPushChannel.cs             # NEW: IChannelType, encryption, signature, answers, text of a notification
 ├── Devices.cs                    # NEW: turn on, link, and the rules of R4
 ├── PublicOnly.cs                 # NEW: the connection guard, moved out of Fetcher.cs
+├── ChangeText.cs                 # NEW: how a change reads, moved out of EmailChannel.cs, shared by both
 ├── Fetcher.cs                    # uses PublicOnly
 ├── Accounts.cs, AccountApi.cs    # one helper ends all sessions and devices; clean-up lets go of devices first
 ├── Channels.cs                   # list with name and current; 30-day clean-up of failing devices; no confirmation
@@ -85,7 +87,7 @@ backend/InTheKnow/
 
 backend/InTheKnow.Tests/
 ├── WebPushChannelTests.cs, DeviceTests.cs, FakePush.cs   # NEW
-└── DeliveryTests.cs, DbTests.cs, LogHygieneTests.cs, SettingsTests.cs and others   # extended
+└── DeliveryTests.cs, SettingsTests.cs, OwnershipTests.cs and others   # extended
 
 frontend/
 ├── static/manifest.webmanifest, push-worker.js, three icons       # NEW

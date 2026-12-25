@@ -3,14 +3,33 @@
 ## Message to the device (encrypted, FR-021)
 
 ```json
-{ "title": "Robotics: rooms changed", "body": "D1.05 → D2.12\nMinor robotics", "lang": "en", "path": "/changes/123" }
+{ "title": "Rooms changed: Robotics", "body": "D1.05 → D2.12\nTue 5 Jan 09:00–10:30\nMinor robotics", "lang": "en", "path": "/changes/123" }
 ```
 
-| Message | `title` | `body` | `path` |
-|---|---|---|---|
-| one change | event name, kind of change; "low priority" when it applies | old and new value, or date and time; calendar name | `/changes/{id}` |
-| several changes | "{n} timetable changes" and the calendar, or the number of calendars, as the email's subject | event names, one per line, then "and {n} more" | `/changes` |
-| test, and the first after turning on | "Notifications work" | "Timetable changes will appear here." | `/notifications` |
+**One change**: the title says what happened first, then to which event, because a phone cuts a long title at its end. The body
+starts with what a collapsed notification must show. `path` is `/changes/{id}`.
+
+| Change | `title` | `body`, a line each |
+|---|---|---|
+| a field | `Rooms changed: Robotics` | `D1.05 → D2.12`; `Tue 5 Jan 09:00–10:30`; calendar |
+| time | `Time changed: Robotics` | `Tue 5 Jan 09:00–10:30 → 11:00–12:30`, or both days when it moves to another; calendar |
+| added, removed | `Removed: Robotics` | `Tue 5 Jan 09:00–10:30`; rooms or location; calendar |
+
+A low-priority change has " · low priority" after the calendar.
+
+**Several changes**: `title` is the number of changes and the calendar, or the number of calendars, as the email's subject;
+`path` is `/changes`. The body has a line per change, at most 10, then "and {n} more changes". The soonest event comes first,
+low-priority changes last.
+
+| Change | Line |
+|---|---|
+| rooms or location | `Robotics: D1.05 → D2.12` |
+| time | `Robotics: Tue 5 Jan 09:00–10:30 → 11:00–12:30` |
+| any other field | `Robotics: teachers J. Jansen → P. de Vries` |
+| added, removed | `Robotics: added, Tue 5 Jan 09:00–10:30` |
+| the same line three times | `Robotics: D1.05 → D2.12 (3×)` |
+
+**Test**, and the first after turning on: "Notifications work", "Timetable changes will appear here.", `/notifications`.
 
 Texts are cut as in research R8. Headers: `Content-Encoding: aes128gcm`, `TTL`, `Urgency: high`, `Authorization: vapid …`.
 

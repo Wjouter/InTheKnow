@@ -245,7 +245,7 @@ sealed class Accounts(NpgsqlDataSource db, IPasswordHasher<Account> hasher, Thro
             await SecurityLog.WriteAsync(conn, tx, "accountConfirmed", accountId, now, http.Connection.RemoteIpAddress, ct: ct);
             await OnConfirmedAsync(conn, tx, accountId, email, now, ct);
         }
-        await ExecAsync(conn, tx, "DELETE FROM session WHERE account_id = $1", ct, accountId);
+        await EndSessionsAsync(conn, tx, accountId, null, ct);
         await QueueAsync(conn, tx, "passwordChanged", accountId, email, language, now, ct: ct);
         await SecurityLog.WriteAsync(conn, tx, "passwordReset", accountId, now, http.Connection.RemoteIpAddress, ct: ct);
         await tx.CommitAsync(ct);
@@ -279,7 +279,7 @@ sealed class Accounts(NpgsqlDataSource db, IPasswordHasher<Account> hasher, Thro
         if (Passwords.Check(password, email) is { } rule) return rule;
         await using var tx = await conn.BeginTransactionAsync(ct);
         await SetPasswordAsync(conn, tx, accountId, email, language, password!, now, http, ct);
-        await ExecAsync(conn, tx, "DELETE FROM session WHERE account_id = $1 AND id <> $2", ct, accountId, sessionId);
+        await EndSessionsAsync(conn, tx, accountId, sessionId, ct);
         await QueueAsync(conn, tx, "passwordChanged", accountId, email, language, now, ct: ct);
         await SecurityLog.WriteAsync(conn, tx, "passwordChanged", accountId, now, http.Connection.RemoteIpAddress, ct: ct);
         await tx.CommitAsync(ct);
@@ -494,7 +494,7 @@ sealed class Accounts(NpgsqlDataSource db, IPasswordHasher<Account> hasher, Thro
         await ExecAsync(conn, tx, "UPDATE account SET disabled_at = $2 WHERE id = $1", ct, id, disabled ? now : DBNull.Value);
         if (disabled)
         {
-            await ExecAsync(conn, tx, "DELETE FROM session WHERE account_id = $1", ct, id);
+            await EndSessionsAsync(conn, tx, id, null, ct);
             await ExecAsync(conn, tx, "DELETE FROM channel_message m USING channel c WHERE m.channel_id = c.id AND c.subscriber = $1 AND m.sent_at IS NULL", ct, id);
         }
         await QueueNoticeAsync(conn, tx, disabled ? "disabled" : "enabled", id, now, ct);
@@ -525,7 +525,7 @@ sealed class Accounts(NpgsqlDataSource db, IPasswordHasher<Account> hasher, Thro
         if (id == actorId) return "demote_first";
         if (!target.TwoFactor) return "two_factor_off";
         await ExecAsync(conn, tx, "DELETE FROM two_factor WHERE account_id = $1", ct, id);
-        await ExecAsync(conn, tx, "DELETE FROM session WHERE account_id = $1", ct, id);
+        await EndSessionsAsync(conn, tx, id, null, ct);
         await QueueNoticeAsync(conn, tx, "twoFactorOffByAdmin", id, now, ct);
         await SecurityLog.WriteAsync(conn, tx, "twoFactorRemovedByAdmin", id, now, http.Connection.RemoteIpAddress, actorId, ct: ct);
         await tx.CommitAsync(ct);
@@ -909,7 +909,7 @@ sealed class Accounts(NpgsqlDataSource db, IPasswordHasher<Account> hasher, Thro
             case "admin": return "demote_first";
         }
         await ExecAsync(conn, tx, "DELETE FROM two_factor WHERE account_id = $1", ct, accountId);
-        await ExecAsync(conn, tx, "DELETE FROM session WHERE account_id = $1 AND id <> $2", ct, accountId, sessionId);
+        await EndSessionsAsync(conn, tx, accountId, sessionId, ct);
         // This session no longer proves a second factor, so a later promotion cannot open the admin routes (FR-032a).
         await ExecAsync(conn, tx, "UPDATE session SET second_factor = false WHERE id = $1", ct, sessionId);
         await QueueNoticeAsync(conn, tx, "twoFactorOff", accountId, now, ct);
@@ -980,12 +980,32 @@ sealed class Accounts(NpgsqlDataSource db, IPasswordHasher<Account> hasher, Thro
         await cmd.ExecuteNonQueryAsync(ct);
     }
 
+    // Every session of the account but `keep`, on purpose: their devices go with them (019 research R3), and so do devices whose
+    // session had lapsed before. Every account-wide sign-out goes through here.
+    public static async Task EndSessionsAsync(NpgsqlConnection conn, NpgsqlTransaction tx, long accountId, long? keep, CancellationToken ct)
+    {
+        await ExecAsync(conn, tx, "DELETE FROM session WHERE account_id = $1 AND id <> $2", ct, accountId, keep ?? 0L);
+        await ExecAsync(conn, tx, "DELETE FROM push_device d USING channel ch WHERE ch.id = d.channel_id AND ch.subscriber = $1 AND d.session_id IS NULL",
+            ct, accountId);
+    }
+
+    // Unused sessions end, but their devices stay: reading notifications without opening the app is normal use (019 FR-018).
+    async Task EndIdleSessionsAsync(DateTimeOffset before, CancellationToken ct)
+    {
+        await using var conn = await db.OpenConnectionAsync(ct);
+        await using var tx = await conn.BeginTransactionAsync(ct);
+        await ExecAsync(conn, tx, "SELECT 1 FROM session WHERE last_used_at <= $1 FOR UPDATE", ct, before); // no device joins or session revives in between
+        await ExecAsync(conn, tx, "UPDATE push_device d SET session_id = NULL FROM session s WHERE s.id = d.session_id AND s.last_used_at <= $1", ct, before);
+        await ExecAsync(conn, tx, "DELETE FROM session WHERE last_used_at <= $1", ct, before);
+        await tx.CommitAsync(ct);
+    }
+
     // research R16, from the notifier's cleanup pass.
     public async Task CleanupAsync(DateTimeOffset now, CancellationToken ct)
     {
+        await EndIdleSessionsAsync(now - settings.Options.Accounts.SessionIdleLifetime, ct);
         foreach (var (sql, arg) in new (string, object)[]
         {
-            ("DELETE FROM session WHERE last_used_at <= $1", now - settings.Options.Accounts.SessionIdleLifetime),
             ("DELETE FROM session WHERE awaiting_code AND created_at <= $1", now - SignIn.AwaitingLifetime),
             // research R9: sent notices, used or expired tokens, and expired unsent rows, each after 24 h.
             ("DELETE FROM account_message WHERE token_hash IS NULL AND sent_at < $1", now - Day),

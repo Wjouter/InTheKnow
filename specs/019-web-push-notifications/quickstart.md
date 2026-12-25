@@ -36,9 +36,10 @@ A phone needs `https`, so use a deployed test instance. Do each step on an **iPh
 | 3 | Compare every word and symbol in the guide with the phone | the same | FR-012a, FR-013 |
 | 4 | Turn on notifications by following the page; time it | "Notifications work" | SC-003 |
 | 5 | Close the app, change a lesson in the test calendar | a notification within 10 minutes | SC-001 |
-| 6 | Tap it, signed in; again after the session ended | the change opens, the second time after signing in | SC-002 |
-| 7 | Android: turn on in the browser, without the app | works | US2-4 |
-| 8 | Refuse permission, open the page | steps to allow it, and they work | US2-5 |
-| 9 | Sign the phone out from a computer, change a lesson | nothing appears | SC-005 |
-| 10 | Delete the app or block notifications, change a lesson | the device shows "Not delivered" on a computer | US4-4 |
-| 11 | Walk through signing in, calendars, changes and settings in the app | no dead ends, nothing under the edges of the screen | FR-005 |
+| 6 | Change five or more lessons at once; look at the notification collapsed, and after a long press (iPhone) or the arrow (Android) | what changed is readable; write down how many lines each phone shows, and adjust the maximum of 10 if fewer or more make sense | FR-006 |
+| 7 | Tap it, signed in; again after the session ended | the change opens, the second time after signing in | SC-002 |
+| 8 | Android: turn on in the browser, without the app | works | US2-4 |
+| 9 | Refuse permission, open the page | steps to allow it, and they work | US2-5 |
+| 10 | Sign the phone out from a computer, change a lesson | nothing appears | SC-005 |
+| 11 | Delete the app or block notifications, change a lesson | the device shows "Not delivered" on a computer | US4-4 |
+| 12 | Walk through signing in, calendars, changes and settings in the app | no dead ends, nothing under the edges of the screen | FR-005 |
