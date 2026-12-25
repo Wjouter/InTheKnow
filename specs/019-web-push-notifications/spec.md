@@ -170,7 +170,7 @@ check that the app opens from its icon in its own window. This works without any
 3. **Given** a browser that lets a site start adding itself (such as Chrome on Android), **When** the student opens the
    guide, **Then** it offers one button that does it, with the steps by hand as a fallback.
 4. **Given** the hint was dismissed, **When** the student comes back on that device, **Then** it does not appear again.
-   The guide can still be found from the settings page.
+   Dismissing it says where the guide is, and the guide stays in the settings, on every device, to look up later.
 5. **Given** InTheKnow opened from the Home Screen, **When** any page is shown, **Then** the hint to set it up as an app
    does not appear.
 6. **Given** InTheKnow opened from the Home Screen for the first time, signed in, on a device without notifications,
@@ -266,8 +266,9 @@ check that the app opens from its icon in its own window. This works without any
   was not dismissed on this device; and the page is home, calendars or changes. Nowhere else may the hint appear.
 - **FR-028**: The hint MUST NOT cover content or block anything, and MUST be small enough that the page's own content
   stays visible on a 320 pixels wide phone. Dismissing it MUST be permanent for that device and remembered only there.
-- **FR-029**: The guide MUST have its own address, MUST be linked from the hint, the settings page and the Notifications
-  page, and MUST show the steps for the device in use first, with the other kinds of device below. The Home Screen steps
+- **FR-029**: The guide MUST have its own address and its own permanent entry in the settings, there on every device and
+  whether or not a hint was shown or dismissed. It MUST also be linked from the hint and the Notifications page. Dismissing
+  the hint MUST tell the student that the guide is in the settings. The guide MUST show the steps for the device in use first, with the other kinds of device below. The Home Screen steps
   of FR-011 to FR-013 and of this guide MUST be one and the same.
 - **FR-030**: Where the browser allows a site to start adding itself, the guide MUST offer a button for it. The app MUST
   NOT start this by itself, and MUST NOT let the browser show its own offer next to our hint where that can be prevented.
@@ -351,6 +352,8 @@ check that the app opens from its icon in its own window. This works without any
   be raised later without changing behaviour.
 - **Set up as an app**: this is the website on the Home Screen, not a separate app. Signing in, pages and updates are the
   same as in the browser.
+- **Interactive tutorials** (on the roadmap) are a later feature. This guide is a plain page with steps; its place in the
+  settings is where later tutorials can join it.
 - **Steps go out of date**: phone makers move these buttons now and then (Safari's share button, for example). The steps
   are written for the versions that are current when this is built, and corrected by hand later.
 - **In addition to email**: a device does not replace email. An account keeps its own address, and the student decides
