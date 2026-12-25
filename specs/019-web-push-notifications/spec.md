@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-25
 
-**Status**: Draft
+**Status**: Approved
 
 **Input**: [Issue 46](https://github.com/Wjouter/InTheKnow/issues/46), "Mobile web notifications": "Add 'app like' notifications
 to the app: https://developer.apple.com/documentation/usernotifications/sending-web-push-notifications-in-web-apps-and-browsers.
