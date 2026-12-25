@@ -29,6 +29,8 @@ out of scope).
   and needed only on iPhone and iPad, where Apple requires it.
 - Q: What if a device may not support something? → A: Known not to: no hint, and a short text with the reason in the
   place of the setting. Not sure: treat it as supported (FR-033).
+- Q: Which devices come first? → A: Android and iPhone/iPad have the same, highest priority. Computers come after them
+  (User Story 6).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -65,16 +67,21 @@ account's calendars, and check that the notification appears and opens the right
 
 ### User Story 2 - Be told how to turn it on (Priority: P1)
 
-An iPhone only allows web notifications for a site that is on the Home Screen. A student who opens the Notifications page
-in Safari therefore sees short steps instead of a button that cannot work: open the share menu, choose "Add to Home
-Screen", open InTheKnow from the new icon, sign in if asked, and tap "Turn on notifications on this device" there. A
-student on another kind of device sees what applies to theirs.
+A student opens the Notifications page and sees the steps for the phone in their hand, on Android as well as on an iPhone
+or iPad:
 
-**Why this priority**: the issue asks for it, and without it no iPhone user would find out how. On iPhones, User Story 1
-does not exist without these steps.
+- **Android**: tap "Turn on notifications on this device" and allow them. That works right away in the browser. The page
+  recommends setting up InTheKnow as an app as well (User Story 5), and says what to do when Android itself blocks the
+  browser's or the app's notifications.
+- **iPhone and iPad**: these only allow web notifications for a site that is on the Home Screen, so the page shows short
+  steps instead of a button that cannot work: open the share menu, choose "Add to Home Screen", open InTheKnow from the
+  new icon, sign in if asked, and tap "Turn on notifications on this device" there.
 
-**Independent Test**: hand an iPhone that has never opened InTheKnow to somebody who does not know the feature, open the
-Notifications page, and see whether they get a notification without help.
+**Why this priority**: the issue asks for it. On an iPhone, User Story 1 does not work without these steps. On Android,
+a phone that blocks notifications gives no sign of it, so the student needs to be told.
+
+**Independent Test**: hand an iPhone and an Android phone that have never opened InTheKnow to somebody who does not know
+the feature, open the Notifications page, and see whether they get a notification on both without help.
 
 **Acceptance Scenarios**:
 
@@ -84,8 +91,9 @@ Notifications page, and see whether they get a notification without help.
    see the button and not the Home Screen steps.
 3. **Given** InTheKnow opened from the Home Screen icon, **Then** it opens as an app of its own: its own window with the
    name InTheKnow and its icon (spec 018), without the browser's address bar.
-4. **Given** an Android phone or a computer with a browser that supports notifications, **When** the page is opened,
-   **Then** it shows the button straight away; nothing has to be installed.
+4. **Given** an Android phone or tablet with a browser that supports notifications, **When** the page is opened, in the
+   browser or from the Home Screen, **Then** it shows the button straight away, and in the browser also the
+   recommendation to set up the app.
 5. **Given** a student who refused permission earlier, **When** they open the page on that device, **Then** it says that
    the device blocks notifications and how to allow them again, because the app cannot ask a second time.
 6. **Given** a browser that cannot do this (too old, or the built-in browser of another app), **When** the page is
@@ -187,6 +195,24 @@ check that the app opens from its icon in its own window. This works without any
 
 ---
 
+### User Story 6 - Notifications on a computer (Priority: P3)
+
+A student who works on a laptop turns on notifications in the browser there, with the same button on the same page.
+
+**Why this priority**: phones come first. A computer uses the same notifications, so it is supported, but nothing for
+phones waits for it and no hints or app guide are made for it.
+
+**Independent Test**: turn on notifications in a browser on a computer, record a change, and check that it appears there
+and opens the change when clicked.
+
+**Acceptance Scenarios**:
+
+1. **Given** a computer with a browser that supports notifications, **When** the student turns them on, **Then** it is
+   listed as a device and gets the same changes as their phone.
+2. **Given** a computer, **When** any other page is opened, **Then** no hint about notifications or the app is shown.
+
+---
+
 ### Edge Cases
 
 - **Phone off or without a connection**: the notification arrives when it is back, if that is within the retry window
@@ -226,7 +252,11 @@ check that the app opens from its icon in its own window. This works without any
 **Turning on**
 
 - **FR-001**: A signed-in student MUST be able to turn on notifications for the device they are using, from the
-  Notifications page, on every device and browser that supports web notifications: phones, tablets and computers.
+  Notifications page, on every device and browser that supports web notifications.
+- **FR-001a**: Android phones and tablets and iPhones and iPads MUST have the same priority: every requirement for phones
+  holds for both, and the feature MUST NOT be released while it works on only one of them. The one difference is the Home
+  Screen step that Apple requires. Computers have a lower priority: a problem that occurs only there MUST NOT hold up a
+  release.
 - **FR-002**: The app MUST NOT ask for the browser's permission by itself; only a tap on the button may do that.
 - **FR-003**: A device MUST be a notification channel as spec 003 defines it, of a new type next to email. Which changes
   are sent, combining, time zone, language, retries and delivery status MUST work as they do for email (003 FR-003).
@@ -260,6 +290,9 @@ check that the app opens from its icon in its own window. This works without any
   (iPhone and iPad in a browser); how to allow notifications again (refused earlier); or that this browser cannot do it
   and what can.
 - **FR-012**: The page MUST also offer the steps for iPhone and iPad, Android, and computers, whichever device is used.
+- **FR-012a**: The Android steps MUST be right for Chrome and Samsung Internet, the two most used Android browsers in
+  the Netherlands (StatCounter, June 2026), and MUST cover setting up the app, turning on notifications, and allowing
+  them again when the browser or Android itself blocks them.
 - **FR-013**: The iPhone and iPad steps MUST name the oldest version that works (16.4) and say that signing in again may
   be needed when the app is opened from the Home Screen.
 - **FR-014**: All new text MUST be available in English and Dutch, and the steps MUST be readable without pictures and at
@@ -340,8 +373,9 @@ check that the app opens from its icon in its own window. This works without any
 
 ### Measurable Outcomes
 
-- **SC-001**: On a real iPhone (from the Home Screen), a real Android phone and a computer, a change recorded on a
-  calendar appears as a notification with the app closed, within the same 10 minutes as email (003 SC-006).
+- **SC-001**: On a real iPhone (from the Home Screen) and a real Android phone (in Chrome, in Samsung Internet and from
+  the Home Screen), a change recorded on a calendar appears as a notification with the app closed, within the same 10
+  minutes as email (003 SC-006).
 - **SC-002**: On each of those, tapping the notification opens the right page in 100% of tries, signed in and signed out.
 - **SC-003**: Somebody who has not seen the feature turns it on by following only the steps on the page: within 3 minutes
   on an iPhone and within 1 minute on Android.
@@ -359,8 +393,9 @@ check that the app opens from its icon in its own window. This works without any
 
 ## Assumptions
 
-- **Phones first, computers included**: the issue is about phones, but the same notifications work in browsers on a
-  computer. Leaving those out would take extra work, so they are supported.
+- **Phones first, computers included**: Android and Apple devices come first, equally (FR-001a), but the same
+  notifications work in browsers on a computer. Leaving those out would take extra work, so they are supported at a
+  lower priority (User Story 6).
 - **iPhone and iPad**: Apple allows web notifications from version 16.4, only for sites added to the Home Screen and only
   after a tap. This holds whichever browser added the site. Checked on 2026-12-25 against Apple's page linked in the
   issue and the browser compatibility data of MDN.
