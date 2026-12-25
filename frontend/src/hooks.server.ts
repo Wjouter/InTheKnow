@@ -34,9 +34,6 @@ export const handle: Handle = async ({ event, resolve }) => {
 		if (!allowed) return finish(new Response('Forbidden', { status: 403 }));
 	}
 
-	// There is no icon yet. Answer browsers that ask anyway, instead of sending them through the sign-in gate.
-	if (url.pathname === '/favicon.ico') return finish(new Response(null, { status: 404 }));
-
 	// Who is signed in, and their time zone.
 	locals.token = cookies.get('itk_session') ?? null;
 	locals.me = null;
