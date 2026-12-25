@@ -32,8 +32,8 @@ export async function turnOn(publicKey: string): Promise<TurnedOn> {
 	try {
 		await navigator.serviceWorker.register(worker);
 		const { pushManager } = await navigator.serviceWorker.ready;
-		// An old subscription can have another key, which the browser refuses to replace.
-		if (!(await works(publicKey))) await (await pushManager.getSubscription())?.unsubscribe();
+		// Always a new one: an old subscription can be dead, or have another key, which the browser refuses to replace.
+		await (await pushManager.getSubscription())?.unsubscribe();
 		const s = await pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: publicKey });
 		const answer = await send('on', s);
 		if (answer?.ok) return 'on';

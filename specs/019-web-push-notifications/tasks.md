@@ -124,8 +124,8 @@ None needed: no new project, dependency or tool.
 
 - [X] T031 [P] Add `PUSH_PRIVATE_KEY` to deploy/compose.yaml and deploy/env.example, and to DEPLOY.md how to make and keep it and the four outside addresses (FR-025)
 - [X] T032 [P] Add short pointers to 019 in specs 003, 004 and 005 where it changes them
-- [ ] T033 Send a real encrypted message through the whole stack: API, built frontend and Chromium (quickstart.md § On your computer)
-- [ ] T034 Run all backend and frontend tests, review the diff against the constitution, and search it for secrets and addresses
+- [X] T033 Run the whole stack: API, database, built frontend and Chromium: turn on, take over by another account, sign out, and no address in the logs. The delivery itself needs the browser makers' servers, so it is part of T035
+- [X] T034 Run all backend and frontend tests, review the diff against the constitution, and search it for secrets and addresses
 - [ ] T035 Walk quickstart.md § Real phones on an iPhone and an Android phone, and correct the button names in the steps. **By Wouter, before the release** (FR-001a)
 
 ---
