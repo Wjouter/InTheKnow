@@ -5,6 +5,7 @@
 	import '@fontsource/jetbrains-mono/600.css';
 	import '#lib/styles/tokens.css';
 	import '#lib/styles/base.css';
+	import AppHint from '#lib/components/AppHint.svelte';
 	import Header from '#lib/components/Header.svelte';
 	import PhoneNav from '#lib/components/PhoneNav.svelte';
 	import Button from '#lib/components/Button.svelte';
@@ -13,6 +14,8 @@
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { dicts } from '#lib/i18n/index.ts';
+	import { listenForInstall } from '#lib/install.svelte.ts';
+	import { link } from '#lib/push.ts';
 
 	let { data, children } = $props();
 	const t = $derived(dicts[data.lang]);
@@ -30,6 +33,19 @@
 		const channel = new BroadcastChannel('itk_theme');
 		channel.onmessage = () => refreshAll();
 		return () => channel.close();
+	});
+
+	onMount(listenForInstall);
+
+	// Once per page load and after each sign-in: this browser's notifications belong to the session in use, or end when
+	// they were another account's (019 research R4).
+	const account = $derived(data.me?.email);
+	$effect(() => {
+		if (!account) return;
+		void link().then((linked) => {
+			// The list of devices was loaded before the link, so it may not know yet which one this is.
+			if (linked && location.pathname === '/notifications') void refreshAll();
+		});
 	});
 
 	// A notice handed over by a redirecting action (enhance.svelte.ts). Taken once and cleared from the history entry,
@@ -54,6 +70,7 @@
 			<div data-sveltekit-reload><Button href={page.url.pathname + page.url.search}>{t.errors.tryAgain}</Button></div>
 		</div>
 	{:else}
+		{#if data.me}{#key data.me.email}<AppHint />{/key}{/if}
 		{@render children()}
 	{/if}
 	<footer>

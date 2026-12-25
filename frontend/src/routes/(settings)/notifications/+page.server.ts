@@ -12,6 +12,8 @@ export type Channel = {
 	failureReason: string | null;
 	lastMessageAt: string | null;
 	accountAddress: boolean;
+	/** The device that asks (019 FR-015). */
+	current: boolean;
 };
 type Action = 'pause' | 'resume' | 'test' | 'resend' | 'remove';
 
@@ -20,7 +22,7 @@ const allowed: Record<Status, Action[]> = {
 	awaitingConfirmation: ['resend', 'remove'],
 	active: ['pause', 'test', 'remove'],
 	paused: ['resume', 'remove'],
-	failing: ['resend', 'remove'],
+	failing: ['resend', 'remove'], // a device is turned on again on that device itself, never by a confirmation
 	unsubscribed: ['resend', 'remove']
 };
 
@@ -28,20 +30,26 @@ export const load = async (event) => {
 	const { t, lang, tz } = event.locals;
 	const [channels, types] = await Promise.all([
 		api<{ items: Channel[] }>(event, 'GET', '/api/me/channels'),
-		api<{ items: { type: string }[] }>(event, 'GET', '/api/me/channel-types')
+		api<{ items: { type: string; publicKey?: string }[] }>(event, 'GET', '/api/me/channel-types')
 	]);
 	const fmt = formatter(lang, tz);
+	const available = must(event, types).items;
+	const all = must(event, channels).items.map((c) => ({
+		id: c.id,
+		device: c.type === 'web-push',
+		target: c.target,
+		status: c.status,
+		failure: c.status === 'failing' && c.failureReason ? channelFailureMessage(c.failureReason, t) : null,
+		lastMessage: c.lastMessageAt ? fmt.dateTime(c.lastMessageAt) : null,
+		accountAddress: c.accountAddress,
+		current: c.current,
+		actions: (allowed[c.status] ?? ['remove']).filter((a) => a !== 'resend' || c.type === 'email')
+	}));
 	return {
-		channels: must(event, channels).items.map((c) => ({
-			id: c.id,
-			target: c.target,
-			status: c.status,
-			failure: c.status === 'failing' && c.failureReason ? channelFailureMessage(c.failureReason, t) : null,
-			lastMessage: c.lastMessageAt ? fmt.dateTime(c.lastMessageAt) : null,
-			accountAddress: c.accountAddress,
-			actions: allowed[c.status] ?? ['remove']
-		})),
-		emailAvailable: must(event, types).items.some((x) => x.type === 'email')
+		devices: all.filter((c) => c.device),
+		addresses: all.filter((c) => !c.device),
+		emailAvailable: available.some((x) => x.type === 'email'),
+		publicKey: available.find((x) => x.type === 'web-push')?.publicKey ?? null
 	};
 };
 

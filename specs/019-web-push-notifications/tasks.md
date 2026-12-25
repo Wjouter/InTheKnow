@@ -51,11 +51,11 @@ None needed: no new project, dependency or tool.
 - [X] T007 [US1] Create backend/InTheKnow/Devices.cs with turning on (contracts/api.md § `POST /api/me/devices`: replace this session's device and any device with this address, first notification within the test limit), and add the route, `publicKey` and `current` to backend/InTheKnow/NotificationApi.cs and the device's name to backend/InTheKnow/Channels.cs (FR-003a, FR-004, FR-022)
 - [X] T008 [US1] Create backend/InTheKnow.Tests/DeviceTests.cs: turning on, twice, on another account, the separate limits, every refusal, and no address or key in any response (depends on T007)
 - [X] T009 [US1] Run 003's delivery suite over the new type: add it to `Types` in backend/InTheKnow.Tests/DeliveryTests.cs (SC-004), and check responses and log lines for a delivery address in backend/InTheKnow.Tests/DeviceTests.cs (SC-006)
-- [ ] T010 [P] [US1] Create frontend/static/push-worker.js (contracts/device.md § `push-worker.js`)
-- [ ] T011 [P] [US1] Create frontend/src/lib/device.ts and frontend/src/lib/device.test.ts: what this device can do, with the table of browsers (R11)
-- [ ] T012 [US1] Create frontend/src/lib/push.ts (turn on, link, cancel) and frontend/src/routes/(settings)/notifications/device/+server.ts, which passes both to the API (depends on T007, T011)
-- [ ] T013 [US1] On frontend/src/routes/(settings)/notifications/ add the section for this device with the button, the failures and "not available" (contracts/device.md § Notifications page), and its texts in frontend/src/lib/codes.ts, frontend/src/lib/i18n/en.ts and nl.ts (depends on T010, T012)
-- [ ] T014 [US1] Extend frontend/e2e/api-stub.ts and fixtures.ts and create frontend/e2e/push.spec.ts, with the full Chromium in frontend/playwright.config.ts: turn on, a delivered message shows, a tap opens the page, and no page asks for permission by itself (FR-002, R14)
+- [X] T010 [P] [US1] Create frontend/static/push-worker.js (contracts/device.md § `push-worker.js`)
+- [X] T011 [P] [US1] Create frontend/src/lib/device.ts and frontend/src/lib/device.test.ts: what this device can do, with the table of browsers (R11)
+- [X] T012 [US1] Create frontend/src/lib/push.ts (turn on, link, cancel) and frontend/src/routes/(settings)/notifications/device/+server.ts, which passes both to the API (depends on T007, T011)
+- [X] T013 [US1] On frontend/src/routes/(settings)/notifications/ add the section for this device with the button, the failures and "not available" (contracts/device.md § Notifications page), and its texts in frontend/src/lib/codes.ts, frontend/src/lib/i18n/en.ts and nl.ts (depends on T010, T012)
+- [X] T014 [US1] Extend frontend/e2e/api-stub.ts and fixtures.ts and create frontend/e2e/push.spec.ts, and frontend/e2e/push-worker.spec.ts with the full Chromium: turn on, a delivered message shows, a tap opens the page, and no page asks for permission by itself (FR-002, R14)
 
 **Checkpoint**: works on Android and computers.
 
@@ -67,12 +67,12 @@ None needed: no new project, dependency or tool.
 
 **Independent Test**: spec.md US5.
 
-- [ ] T015 [P] [US5] Create frontend/static/manifest.webmanifest and the 192, 512 and maskable icons from spec 018's drawing, and link the manifest in frontend/src/app.html (R10)
-- [ ] T016 [US5] Create frontend/src/lib/components/AppSteps.svelte: the steps per kind of device (R12), including the install button (FR-030), with texts in both languages
-- [ ] T017 [US5] Create the guide frontend/src/routes/(settings)/settings/app/+page.svelte, its tab in frontend/src/routes/(settings)/+layout.svelte and its place in frontend/src/lib/nav.ts (FR-029, FR-031) (depends on T016)
-- [ ] T018 [US5] Create frontend/src/lib/components/AppHint.svelte with both hints and show it from frontend/src/routes/+layout.svelte (FR-027, FR-028, FR-032) (depends on T011, T017)
-- [ ] T019 [US5] In frontend/e2e/push.spec.ts check the manifest, the guide per device, and that hints appear only where FR-027 and FR-032 allow and never after dismissing (SC-010) (depends on T018)
-- [ ] T020 [US5] Check that every page has a way back or on without the browser's back button, and fix what does not (FR-005)
+- [X] T015 [P] [US5] Create frontend/static/manifest.webmanifest and the 192, 512 and maskable icons from spec 018's drawing, and link the manifest in frontend/src/app.html (R10)
+- [X] T016 [US5] Create frontend/src/lib/components/AppSteps.svelte: the steps per kind of device (R12), including the install button (FR-030), with texts in both languages
+- [X] T017 [US5] Create the guide frontend/src/routes/(settings)/settings/app/+page.svelte, its tab in frontend/src/routes/(settings)/+layout.svelte (FR-029, FR-031) (depends on T016)
+- [X] T018 [US5] Create frontend/src/lib/components/AppHint.svelte with both hints and show it from frontend/src/routes/+layout.svelte (FR-027, FR-028, FR-032) (depends on T011, T017)
+- [X] T019 [US5] In frontend/e2e/push.spec.ts check the manifest, the guide per device, and that hints appear only where FR-027 and FR-032 allow and never after dismissing (SC-010) (depends on T018)
+- [X] T020 [US5] Check that every page has a way back or on without the browser's back button, and fix what does not (FR-005)
 
 ---
 
@@ -82,8 +82,8 @@ None needed: no new project, dependency or tool.
 
 **Independent Test**: spec.md US2.
 
-- [ ] T021 [US2] On frontend/src/routes/(settings)/notifications/ add the remaining states of contracts/device.md § Notifications page: Home Screen steps, not supported with the reason, permission refused, and the link to the guide (FR-011 to FR-013, FR-033) (depends on T013, T016)
-- [ ] T022 [US2] In frontend/e2e/push.spec.ts check each state in both languages, both themes and at 320 pixels (SC-008) (depends on T021)
+- [X] T021 [US2] On frontend/src/routes/(settings)/notifications/ add the remaining states of contracts/device.md § Notifications page: Home Screen steps, not supported with the reason, permission refused, and the link to the guide (FR-011 to FR-013, FR-033) (depends on T013, T016)
+- [X] T022 [US2] In frontend/e2e/push.spec.ts check each state in both languages, both themes and at 320 pixels (SC-008) (depends on T021)
 
 ---
 
@@ -94,8 +94,8 @@ None needed: no new project, dependency or tool.
 **Independent Test**: spec.md US3.
 
 - [X] T023 [US3] Refuse a confirmation and a generic add for a device in backend/InTheKnow/Channels.cs, with tests in backend/InTheKnow.Tests/DeviceTests.cs, along with pause, resume, test and remove from another session (contracts/api.md § Changed)
-- [ ] T024 [US3] Split the list on frontend/src/routes/(settings)/notifications/ into devices and email addresses, with "This device", the actions per status, texts that speak of a device, and the note that email keeps coming (FR-015, FR-016); correct the limit text
-- [ ] T025 [P] [US3] Give the new type a readable name on frontend/src/routes/admin/email/ (FR-026)
+- [X] T024 [US3] Split the list on frontend/src/routes/(settings)/notifications/ into devices and email addresses, with "This device", the actions per status, texts that speak of a device, and the note that email keeps coming (FR-015, FR-016); correct the limit text
+- [X] T025 [P] [US3] Give the new type a readable name on frontend/src/routes/admin/email/ (FR-026)
 
 ---
 
@@ -108,7 +108,7 @@ None needed: no new project, dependency or tool.
 - [X] T026 [US4] In backend/InTheKnow/Accounts.cs and AccountApi.cs send the six account-wide places through one helper, and let the clean-up of unused sessions keep the device (R3)
 - [X] T027 [US4] Add linking to backend/InTheKnow/Devices.cs and its route (contracts/api.md § `POST /api/me/devices/link`, R4), and the 30-day clean-up of failing devices to backend/InTheKnow/Channels.cs (FR-020)
 - [X] T028 [US4] In backend/InTheKnow.Tests/DeviceTests.cs test every way of FR-017 and FR-018 to end a session, disuse, the four cases of R4, a gone device and its clean-up (SC-005) (depends on T026, T027)
-- [ ] T029 [US4] In the frontend call link once per page load from frontend/src/routes/+layout.svelte, and cancel the subscription before each sign-out form is sent (frontend/src/lib/components/Header.svelte, frontend/src/routes/+error.svelte) (depends on T012, T027)
+- [X] T029 [US4] In the frontend call link once per page load from frontend/src/routes/+layout.svelte, and cancel the subscription before each sign-out form is sent (frontend/src/lib/components/Header.svelte, frontend/src/routes/+error.svelte) (depends on T012, T027)
 
 ---
 
@@ -116,14 +116,14 @@ None needed: no new project, dependency or tool.
 
 **Goal**: the same button works on a computer, without hints.
 
-- [ ] T030 [US6] In frontend/e2e/push.spec.ts check that a computer gets the button and no hint (depends on T018, T021)
+- [X] T030 [US6] In frontend/e2e/push.spec.ts check that a computer gets the button and no hint (depends on T018, T021)
 
 ---
 
 ## Phase 9: Polish
 
-- [ ] T031 [P] Add `PUSH_PRIVATE_KEY` to deploy/compose.yaml and deploy/env.example, and to DEPLOY.md how to make and keep it and the four outside addresses (FR-025)
-- [ ] T032 [P] Add short pointers to 019 in specs 003, 004 and 005 where it changes them
+- [X] T031 [P] Add `PUSH_PRIVATE_KEY` to deploy/compose.yaml and deploy/env.example, and to DEPLOY.md how to make and keep it and the four outside addresses (FR-025)
+- [X] T032 [P] Add short pointers to 019 in specs 003, 004 and 005 where it changes them
 - [ ] T033 Send a real encrypted message through the whole stack: API, built frontend and Chromium (quickstart.md § On your computer)
 - [ ] T034 Run all backend and frontend tests, review the diff against the constitution, and search it for secrets and addresses
 - [ ] T035 Walk quickstart.md § Real phones on an iPhone and an Android phone, and correct the button names in the steps. **By Wouter, before the release** (FR-001a)

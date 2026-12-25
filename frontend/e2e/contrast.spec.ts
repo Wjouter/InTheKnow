@@ -35,6 +35,7 @@ export const pages: { path: string; signedIn: boolean; status?: number; shows?: 
 	{ path: '/settings/preferences', signedIn: true },
 	{ path: '/settings/security', signedIn: true },
 	{ path: '/settings/security/two-factor', signedIn: true },
+	{ path: '/settings/app', signedIn: true, shows: ['details'] },
 	{ path: '/notifications', signedIn: true },
 	{ path: '/admin/accounts', signedIn: true },
 	{ path: '/admin/calendars', signedIn: true },

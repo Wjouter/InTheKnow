@@ -189,7 +189,7 @@ After confirming their address, a student (or the operator, while setting up the
 
 **Channels**
 
-- **FR-001**: A subscriber MUST be able to have up to 5 notification channels. A channel has a type, a target (for email: an address) and a status: *awaiting confirmation*, *active*, *paused*, *unsubscribed* or *failing*.
+- **FR-001**: A subscriber MUST be able to have up to 5 notification channels (since [019](../019-web-push-notifications/spec.md): up to 5 of each type, and a device needs no confirmation). A channel has a type, a target (for email: an address) and a status: *awaiting confirmation*, *active*, *paused*, *unsubscribed* or *failing*.
 - **FR-002**: Email MUST be the only channel type offered in this feature. Web push and webhooks are later channel types (out of scope) and MUST fit the same channel model, statuses and delivery rules.
 - **FR-003**: Everything except confirming a target and delivering a message MUST be the same for every channel type: which changes are sent (FR-010 to FR-013), combining (FR-014, FR-015), the send rate limit (FR-016), language (FR-017, FR-018), delivery tracking (FR-024, FR-025), retries and expiry (FR-026, FR-027), and statuses (FR-001). This MUST be verified by running the delivery tests against email and a test-only channel type (US6).
 - **FR-004**: Email addresses MUST be validated when added: syntactically valid, at most 254 characters, not already on another channel of the same subscriber, and within the channel limit (FR-001). Invalid input is rejected with a reason and nothing is stored.

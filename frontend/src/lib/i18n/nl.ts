@@ -73,14 +73,17 @@ export const nl: Dict = {
 		invalid_type: 'Dit soort adres is niet beschikbaar.',
 		invalid_target: 'Vul een geldig e-mailadres in.',
 		target_taken: 'Je hebt dit adres al toegevoegd.',
-		channel_limit: 'Je kunt maximaal 5 adressen toevoegen.',
+		channel_limit: 'Je kunt maximaal 5 e-mailadressen toevoegen.',
 		account_address: 'Dit is je accountadres en kan dus niet verwijderd worden. Wijzig het in je accountinstellingen.',
 		target_declined:
 			'De eigenaar van dit adres gaf aan dat de meldingen niet voor hem of haar waren, dus je kunt het niet gebruiken.',
-		channel_not_active: 'Testberichten gaan alleen naar bevestigde adressen die niet gepauzeerd zijn.',
+		channel_not_active: 'Tests gaan alleen naar adressen en apparaten die actief zijn.',
 		confirmation_limit: 'Er zijn vandaag genoeg bevestigingsmails naar dit adres gestuurd.',
-		test_limit: 'Er zijn vandaag genoeg testberichten naar dit adres gestuurd.',
-		type_unavailable: 'E-mail is nu niet beschikbaar. Probeer het later opnieuw.',
+		test_limit: 'Er zijn vandaag genoeg tests gestuurd.',
+		type_unavailable: 'Dit is nu niet beschikbaar. Probeer het later opnieuw.',
+		// 019 devices
+		invalid_device: 'Deze browser gaf geen bruikbaar adres voor meldingen. Probeer een andere browser.',
+		unknown_push_service: 'Deze browser gebruikt een meldingendienst die InTheKnow niet kent. Probeer een andere browser.',
 		invalid_order: 'Er ging iets mis. Probeer het opnieuw.',
 		invalid_cursor: 'Er ging iets mis. Probeer het opnieuw.',
 		invalid_home_page: 'Kies een van de opties voor de startpagina.'
@@ -100,7 +103,10 @@ export const nl: Dict = {
 		serverError: 'De agendaserver antwoordde met een fout.',
 		mailRejected: 'De mailserver weigerde dit adres.',
 		mailDeferred: 'De mailserver weigerde het voorlopig.',
-		mailUnreachable: 'De mailserver is niet bereikbaar.'
+		mailUnreachable: 'De mailserver is niet bereikbaar.',
+		deviceGone: 'Dit apparaat neemt geen meldingen meer aan. Zet ze op dat apparaat weer aan, of verwijder het hier.',
+		pushDeferred: 'De meldingendienst van dit apparaat is niet bereikbaar of te druk. InTheKnow probeert het opnieuw.',
+		pushRefused: 'De meldingendienst van dit apparaat weigerde de melding.'
 	},
 	wait: (duration: string) => `Probeer het over ${duration} opnieuw.`,
 	wordmarkLabel: 'InTheKnow, startpagina',
@@ -466,12 +472,127 @@ export const nl: Dict = {
 	},
 	calendarNotifications: {
 		title: 'Meldingen',
-		notify: 'Mail me over wijzigingen',
+		notify: 'Geef me een melding bij wijzigingen',
 		notifyHint: 'Staat dit uit, dan zie je wijzigingen in deze agenda nog steeds in de app.',
 		label: 'Label',
-		labelHint: (name: string) => `De naam die e-mails voor deze agenda gebruiken. Laat het leeg om “${name}” te gebruiken.`,
-		where: 'Waar meldingen naartoe gaan (je e-mailadressen) staat op het tabblad Meldingen van je instellingen:',
-		whereLink: 'e-mailadressen'
+		labelHint: (name: string) => `De naam die e-mails en meldingen voor deze agenda gebruiken. Laat het leeg om “${name}” te gebruiken.`,
+		where: 'Waar meldingen naartoe gaan staat op het tabblad Meldingen van je instellingen:',
+		whereLink: 'apparaten en e-mailadressen'
+	},
+	devices: {
+		title: 'Apparaten',
+		intro: 'Een wijziging verschijnt als melding op deze apparaten.',
+		onThisDevice: 'Op dit apparaat',
+		thisDevice: 'Dit apparaat',
+		lastMessage: (when: string) => `Laatste melding: ${when}`,
+		none: 'Er is nog geen apparaat dat meldingen krijgt.',
+		limit: 'Je kunt meldingen op maximaal 5 apparaten aanzetten. Verwijder er eerst een.',
+		turnOn: 'Meldingen aanzetten op dit apparaat',
+		turningOn: 'Aanzetten…',
+		on: 'Meldingen staan aan op dit apparaat.',
+		emailToo: 'Wijzigingen blijven ook per e-mail komen. Je kunt je adres hieronder pauzeren.',
+		unavailable: 'Meldingen op apparaten zijn niet beschikbaar op deze server.',
+		homeScreenFirst: 'Op een iPhone of iPad werken meldingen alleen als InTheKnow op je beginscherm staat. Dat duurt ongeveer een minuut.',
+		refused: 'Meldingen van InTheKnow zijn geblokkeerd op dit apparaat. Zo sta je ze toe:',
+		unanswered: 'Meldingen staan nog uit, omdat je ze niet hebt toegestaan.',
+		failed: 'Aanzetten is niet gelukt. Controleer je verbinding en probeer het opnieuw. Sommige browsers kunnen dit niet; gebruik dan een andere.',
+		guide: 'Stappen voor iPhone, iPad, Android en computers',
+		removeTitle: 'Dit apparaat verwijderen?',
+		removeBody: (name: string) => `Er gaan geen meldingen meer naar ${name}. Je kunt ze op dat apparaat weer aanzetten.`
+	},
+	app: {
+		title: 'InTheKnow als app',
+		intro: 'Zet InTheKnow op je beginscherm. Dan opent het met een eigen pictogram, in een eigen venster, en kan het je een melding sturen als je rooster wijzigt.',
+		thisDevice: 'dit apparaat',
+		installed: 'Je hebt InTheKnow als app geopend. Deze stap is klaar.',
+		added: 'InTheKnow wordt toegevoegd. Open het met het nieuwe pictogram.',
+		failed: 'Dat lukte niet. Volg in plaats daarvan de stappen hieronder.',
+		install: 'InTheKnow installeren',
+		toNotifications: 'Meldingen aanzetten',
+		reasons: {
+			iosTooOld: 'Niet beschikbaar op dit apparaat: je iPhone of iPad heeft iOS of iPadOS 16.4 of nieuwer nodig. Kijk of er een update is bij Instellingen, Algemeen, Software-update.',
+			insideApp: 'Hier niet beschikbaar, omdat InTheKnow in een andere app geopend is. Open het in je eigen browser, zoals Safari, Chrome of Samsung Internet.',
+			browser: 'Hier niet beschikbaar: deze browser kan geen meldingen tonen. Probeer een recente Chrome, Samsung Internet, Firefox, Edge of Safari, niet in een privévenster.'
+		},
+		kinds: { apple: 'iPhone en iPad', android: 'Android', computer: 'Computer' },
+		steps: {
+			apple: {
+				home: {
+					title: 'Zet InTheKnow op je beginscherm',
+					steps: [
+						'Je hebt iOS of iPadOS 16.4 of nieuwer nodig. Open InTheKnow in Safari.',
+						'Tik op de deelknop: een vierkant met een pijl omhoog. Zie je die niet, tik dan eerst op de knop met drie puntjes.',
+						'Kies “Zet op beginscherm”. Misschien moet je omlaag scrollen. Staat het er niet bij, tik dan onderaan op “Wijzig taken” en voeg het toe.',
+						'Zie je “Open als webapp”, laat dat dan aan staan. Tik op “Voeg toe”.'
+					]
+				},
+				on: {
+					title: 'Zet meldingen aan',
+					steps: [
+						'Open InTheKnow met het nieuwe pictogram. Misschien moet je opnieuw inloggen.',
+						'Ga naar Instellingen, Meldingen, en tik op “Meldingen aanzetten op dit apparaat”.',
+						'Tik op “Sta toe”.'
+					]
+				},
+				again: {
+					title: 'Meldingen zijn geblokkeerd',
+					steps: ['Open de app Instellingen van je iPhone of iPad en tik op “Berichtgeving” of “Meldingen”.', 'Kies InTheKnow en zet “Sta berichtgeving toe” of “Sta meldingen toe” aan.', 'Open InTheKnow opnieuw.']
+				}
+			},
+			android: {
+				chrome: {
+					title: 'InTheKnow toevoegen in Chrome (hoeft niet)',
+					steps: ['Tik op het menu: drie puntjes rechtsboven.', 'Kies “Toevoegen aan startscherm” of “App installeren”.', 'Tik op “Installeren” of “Toevoegen”.']
+				},
+				samsung: {
+					title: 'InTheKnow toevoegen in Samsung Internet (hoeft niet)',
+					steps: ['Tik op het menu: drie streepjes rechtsonder.', 'Kies “Pagina toevoegen aan” en dan “Startscherm”.', 'Tik op “Installeren” of “Toevoegen”.']
+				},
+				on: {
+					title: 'Zet meldingen aan',
+					steps: [
+						'Open InTheKnow met het pictogram, of in je browser.',
+						'Ga naar Instellingen, Meldingen, en tik op “Meldingen aanzetten op dit apparaat”.',
+						'Tik op “Toestaan”. Android kan het nog een keer vragen voor je browser.'
+					]
+				},
+				again: {
+					title: 'Meldingen zijn geblokkeerd',
+					steps: [
+						'In de browser: tik op het symbool links van het adres, dan op “Rechten” of “Site-instellingen”, en sta meldingen toe.',
+						'Helpt dat niet, dan blokkeert Android ze zelf: open de app Instellingen van je telefoon, ga naar Apps, kies je browser (of InTheKnow, als je het hebt geïnstalleerd), dan Meldingen, en zet ze aan.',
+						'Open deze pagina opnieuw.'
+					]
+				}
+			},
+			computer: {
+				on: {
+					title: 'Zet meldingen aan',
+					steps: [
+						'Ga naar Instellingen, Meldingen, en klik op “Meldingen aanzetten op dit apparaat”.',
+						'Kies “Toestaan”.',
+						'Meldingen komen zolang je browser draait. InTheKnow hoeft niet open te staan.'
+					]
+				},
+				again: {
+					title: 'Meldingen zijn geblokkeerd',
+					steps: [
+						'Klik op het symbool links van het adres en sta meldingen toe. In Safari: Safari, Instellingen, Websites, Meldingen.',
+						'Controleer in de instellingen van je computer of je browser meldingen mag tonen.',
+						'Open deze pagina opnieuw.'
+					]
+				}
+			}
+		},
+		hints: {
+			label: 'Tip',
+			app: 'InTheKnow kan een app op je beginscherm zijn.',
+			appLink: 'Zo werkt het',
+			push: 'Krijg een melding als je rooster wijzigt.',
+			pushLink: 'Aanzetten',
+			dismiss: 'Niet meer tonen',
+			later: 'Je vindt dit later terug bij Instellingen, App.'
+		}
 	},
 	channels: {
 		title: 'E-mailadressen',
@@ -490,9 +611,9 @@ export const nl: Dict = {
 			added: 'Open de e-mail die we naar dat adres stuurden om het te bevestigen.',
 			paused: 'Gepauzeerd.',
 			resumed: 'Hervat.',
-			tested: 'Testmail verstuurd.',
+			tested: 'Test verstuurd.',
 			resent: 'Bevestigingsmail verstuurd.',
-			removed: 'Adres verwijderd.'
+			removed: 'Verwijderd.'
 		},
 		removeTitle: 'Dit adres verwijderen?',
 		removeBody: (target: string) => `Er gaan geen e-mails meer naar ${target}.`,
@@ -501,7 +622,7 @@ export const nl: Dict = {
 		address: 'E-mailadres',
 		addSubmit: 'Adres toevoegen',
 		unavailable: 'Adressen toevoegen kan nu niet.',
-		languageNote: 'E-mails gebruiken de taal en tijdzone van',
+		languageNote: 'E-mails en meldingen gebruiken de taal en tijdzone van',
 		perCalendarNote: 'De meldingen en het label van elke agenda staan op de pagina van die agenda in'
 	},
 	stepUp: {
@@ -521,7 +642,7 @@ export const nl: Dict = {
 		deleteIntro: 'Hiermee verwijder je je account en alles erin, voorgoed.',
 		deleteTitle: 'Je account verwijderen?',
 		deleteBody: 'Dit verwijdert voorgoed:',
-		deleteList: ['je agenda’s en hun wijzigingen', 'je filters en voorinstellingen', 'je e-mailadressen voor meldingen', 'je account'],
+		deleteList: ['je agenda’s en hun wijzigingen', 'je filters en voorinstellingen', 'je apparaten en e-mailadressen voor meldingen', 'je account'],
 		deleteConfirm: 'Verwijder mijn account',
 		deleted: 'Je account is verwijderd.'
 	},
@@ -679,7 +800,8 @@ export const nl: Dict = {
 			checking: 'De controle start binnen een paar seconden. Laad de pagina opnieuw voor het resultaat.'
 		},
 		email: {
-			tab: 'E-mail',
+			tab: 'E-mail en apparaten',
+			devices: 'Meldingen op apparaten',
 			email: 'E-mail',
 			configured: 'Ingesteld',
 			notConfigured: 'Niet ingesteld',
@@ -700,7 +822,8 @@ export const nl: Dict = {
 		account: 'Account',
 		security: 'Inloggen en beveiliging',
 		preferences: 'Voorkeuren',
-		notifications: 'Meldingen'
+		notifications: 'Meldingen',
+		app: 'App'
 	},
 	about: {
 		link: 'Over',

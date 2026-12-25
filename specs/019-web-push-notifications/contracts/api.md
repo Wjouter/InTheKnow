@@ -22,8 +22,9 @@ Turns on notifications for the device of this session.
 { "endpoint": "https://…", "p256dh": "<base64url, 65 bytes>", "auth": "<base64url, 16 bytes>" }
 ```
 
-`201` returns the `Channel`, `active` and `current`. A first notification is queued. The device that this session had, and
-any entry this account has for this address, is reused as the same entry; on another account it is removed. The name comes from the `User-Agent` header.
+`201` returns the `Channel`, `active` and `current`. A first notification is queued. An entry that this session or this account
+already has for the device is reused; on another account, any entry with this address is removed. The name comes from the
+`User-Agent` header.
 
 | Status | `reason` |
 |---|---|

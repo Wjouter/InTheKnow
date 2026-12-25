@@ -2,6 +2,7 @@
 	import { page } from '$app/state';
 	import { dicts } from '#lib/i18n/index.ts';
 	import Button from '#lib/components/Button.svelte';
+	import { cancelFirst } from '#lib/push.ts';
 
 	// One view per kind of refusal. Never the status or technical details (FR-041).
 	const t = $derived(dicts[page.data.lang ?? 'en']);
@@ -16,7 +17,7 @@
 		<p>{t.errors.lockedBody}</p>
 		<div class="row">
 			<Button href="/settings/security/two-factor">{t.errors.lockedSetUp}</Button>
-			<form method="POST" action="/sign-out"><Button variant="secondary">{t.errors.lockedSignOut}</Button></form>
+			<form method="POST" action="/sign-out" onsubmit={cancelFirst}><Button variant="secondary">{t.errors.lockedSignOut}</Button></form>
 		</div>
 	{:else if kind === 'notAllowed'}
 		<h1>{t.errors.notAllowedTitle}</h1>

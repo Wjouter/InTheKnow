@@ -3,7 +3,7 @@ import { channelFailureMessage, checkFailureMessage, checkFailures, reasonMessag
 import { dicts } from './i18n';
 
 // SC-009: every reason code documented in the API contracts has a message.
-const files = import.meta.glob('../../../specs/00[1-5]-*/contracts/api.md', {
+const files = import.meta.glob('../../../specs/{00[1-5],019}-*/contracts/api.md', {
 	query: '?raw',
 	import: 'default',
 	eager: true
@@ -32,7 +32,7 @@ function extract(markdown: string): string[] {
 describe('reason codes', () => {
 	const known = new Set<string>(reasons);
 
-	it('reads the five contracts', () => expect(contracts).toHaveLength(5));
+	it('reads the six contracts', () => expect(contracts).toHaveLength(6));
 
 	it.each(contracts)('covers every reason in %s', (path) => {
 		const codes = extract(files[path]);
@@ -73,6 +73,14 @@ describe('pattern codes', () => {
 		expect(channelFailureMessage('smtp_550', t)).toMatch(/rejected this address/);
 		expect(channelFailureMessage('smtp_421', t)).toMatch(/refused it for now/);
 		expect(channelFailureMessage('unreachable', t)).toMatch(/can’t be reached/);
+	});
+
+	it('words device failures (019)', () => {
+		expect(channelFailureMessage('device_gone', t)).toMatch(/no longer accepts/);
+		expect(channelFailureMessage('push_unreachable', t)).toBe(t.patterns.pushDeferred);
+		expect(channelFailureMessage('push_429', t)).toBe(t.patterns.pushDeferred);
+		expect(channelFailureMessage('push_503', t)).toBe(t.patterns.pushDeferred);
+		expect(channelFailureMessage('push_403', t)).toBe(t.patterns.pushRefused);
 	});
 
 	it('gives the generic message for an unknown code', () => {
