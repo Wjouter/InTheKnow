@@ -15,6 +15,15 @@ added as a second channel type (003 US6), [004-accounts-login](../004-accounts-l
 [005-sveltekit-frontend](../005-sveltekit-frontend/spec.md) (the Notifications page; it left web push and the Home Screen
 out of scope).
 
+## Clarifications
+
+### Session 2026-12-25
+
+- Q: Do devices count toward the limit of 5 channels, together with email addresses? → A: No. Email addresses and devices
+  each have their own limit.
+- Q: Does a device come on top of email, does signing out stop it (but disuse not), are computers included, and may
+  lesson names show on the lock screen? → A: Yes to all.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Get a notification on my phone when a lesson changes (Priority: P1)
@@ -103,8 +112,8 @@ second, checking after each step what the second receives.
    on again, without the phone asking for permission a second time.
 4. **Given** a student who turned notifications on on a device, **When** they do not want the same changes by email any
    more, **Then** the page tells them emails still come and that they can pause them there.
-5. **Given** 5 channels already, addresses and devices together (003 FR-001), **When** another device is turned on,
-   **Then** it is refused, and the page says to remove one first.
+5. **Given** 5 devices already, **When** another device is turned on, **Then** it is refused, and the page says to remove
+   a device first. **Given** 5 devices and 1 email address, **When** an address is added, **Then** it is accepted.
 
 ---
 
@@ -144,7 +153,7 @@ nothing. Then remove the app from a phone, record a change, and check the device
   tapping still shows everything.
 - **Odd characters or markup in an event name**: shown as plain text.
 - **Permission prompt closed without an answer**: nothing changes and the button stays.
-- **Permission given, but registering fails** (no connection, or the 5-channel limit): the page says so, the device is
+- **Permission given, but registering fails** (no connection, or the limit of 5 devices): the page says so, the device is
   not listed as active, and the student can try again.
 - **The same device turned on twice**: it stays one device in the list.
 - **InTheKnow in the browser and from the Home Screen on one phone, or two browsers on one computer**: these are separate
@@ -170,9 +179,10 @@ nothing. Then remove the app from a phone, record a change, and check the device
 - **FR-001**: A signed-in student MUST be able to turn on notifications for the device they are using, from the
   Notifications page, on every device and browser that supports web notifications: phones, tablets and computers.
 - **FR-002**: The app MUST NOT ask for the browser's permission by itself; only a tap on the button may do that.
-- **FR-003**: A device MUST be a notification channel as spec 003 defines it, of a new type next to email. It counts
-  toward the limit of 5 channels, and which changes are sent, combining, time zone, language, retries and delivery status
+- **FR-003**: A device MUST be a notification channel as spec 003 defines it, of a new type next to email. Which changes are sent, combining, time zone, language, retries and delivery status
   MUST work as they do for email (003 FR-003).
+- **FR-003a**: An account MUST be able to have up to 5 devices and, separately, up to 5 email addresses; neither counts
+  toward the limit of the other. This replaces the single limit of 5 channels in 003 FR-001.
 - **FR-004**: A device MUST become active as soon as the student allows notifications on it. It needs no separate
   confirmation, because the permission and the sign-in on that same device already prove consent. One first notification
   MUST be sent to show that it works. It counts as a test notification (003 FR-023); when that limit is reached the
@@ -272,6 +282,8 @@ nothing. Then remove the app from a phone, record a change, and check the device
 - **iPhone and iPad**: Apple allows web notifications from version 16.4, only for sites added to the Home Screen and only
   after a tap. This holds whichever browser added the site. Checked on 2026-12-25 against Apple's page linked in the
   issue and the browser compatibility data of MDN.
+- **Limit of 5 devices**: the same number as for email addresses, enough for a phone, a tablet and a few browsers. It can
+  be raised later without changing behaviour.
 - **In addition to email**: a device does not replace email. An account keeps its own address, and the student decides
   whether to pause it.
 - **Names on the lock screen**: a notification shows the lesson and the change, because that is what makes it useful.

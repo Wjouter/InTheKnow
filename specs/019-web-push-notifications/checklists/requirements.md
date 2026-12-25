@@ -33,6 +33,4 @@
 
 - All items pass. Permission prompts, the Home Screen rule and encryption are named because they are what a student or the
   operator meets, or limits set by the phone; the technique is left to the plan.
-- Choices made without asking the maintainer, for `/speckit-clarify` or review: devices count toward the 5 channels
-  (FR-003), email stays on (FR-016), signing out removes the device but disuse does not (FR-017, FR-018), and computers
-  are included (Assumptions).
+- The maintainer reviewed the main choices on 2026-12-25; see Clarifications in the spec.
