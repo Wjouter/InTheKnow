@@ -46,6 +46,9 @@ interface IChannelUnderTest : IAsyncDisposable
     void PoisonMessage(string target);
     bool Outage { get; set; }
     int MaxMessagesPerMinute { set; }
+    // The channel target that stands for a test's address, and what a channel of this type needs besides its row (019).
+    string TargetOf(string name) => name;
+    Task AddedAsync(TestDb db, long channelId, string name) => Task.CompletedTask;
 }
 
 sealed class EmailUnderTest : IChannelUnderTest
@@ -122,7 +125,12 @@ sealed class DeliveryHost : IAsyncDisposable
     public DateTimeOffset Now => H.Time.GetUtcNow();
     static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    public static async Task<IChannelUnderTest> UnderAsync(string type) => type == "email" ? await EmailUnderTest.CreateAsync() : new TestTypeUnderTest();
+    public static async Task<IChannelUnderTest> UnderAsync(string type) => type switch
+    {
+        "email" => await EmailUnderTest.CreateAsync(),
+        "test" => new TestTypeUnderTest(),
+        _ => new PushUnderTest(),
+    };
 
     public static async Task<DeliveryHost> CreateAsync(string type, params (string Key, string Value)[] extra) =>
         await CreateAsync([await UnderAsync(type)], extra);
@@ -154,8 +162,13 @@ sealed class DeliveryHost : IAsyncDisposable
     }
 
     // Inserted directly as active, for the stories that do not test consent.
-    public Task<long> AddActiveChannelAsync(SignedIn who, string target, string? type = null) =>
-        CheckerTests.ChannelAsync(Db, who.AccountId, "active", Now, target, type ?? C.Type);
+    public async Task<long> AddActiveChannelAsync(SignedIn who, string target, string? type = null)
+    {
+        var under = type is null ? C : Types.Single(t => t.Type == type);
+        var id = await CheckerTests.ChannelAsync(Db, who.AccountId, "active", Now, under.TargetOf(target), under.Type);
+        await under.AddedAsync(Db, id, target);
+        return id;
+    }
 
     // Swaps the feed and runs a real check: the only way changes (and so deliveries) are recorded (research R1).
     public async Task RecordChangesAsync(string url, string fixture)
@@ -191,7 +204,7 @@ sealed class DeliveryHost : IAsyncDisposable
         [.. (await who.JsonAsync("/api/me/changes?includeHidden=true&limit=500"))["items"]!.AsArray()
             .Select(i => (i!["id"]!.GetValue<long>(), i["outcome"]!.GetValue<string>()))];
 
-    public List<Message> To(string target) => [.. C.Delivered.Where(d => d.Target == target).Select(d => d.Message)];
+    public List<Message> To(string target) => [.. C.Delivered.Where(d => d.Target == C.TargetOf(target)).Select(d => d.Message)];
 
     public static List<long> Ids(Message m) => [.. m.Calendars.SelectMany(g => g.Changes).Select(i => i.Change.Id)];
 
@@ -237,7 +250,9 @@ sealed class DeliveryHost : IAsyncDisposable
 public class DeliveryTests
 {
     static CancellationToken Ct => TestContext.Current.CancellationToken;
-    public static TheoryData<string> Types => ["email", "test"];
+    public static TheoryData<string> Types => ["email", "test", "web-push"];
+    // Without devices: these are about confirming an address, a rate limit or an outage of a whole type (019 research R6, R7).
+    public static TheoryData<string> AddressTypes => ["email", "test"];
     const string A = "a@example.nl", B = "b@example.nl";
     static readonly string Url1 = MtLink(user: "1001"), Url2 = MtLink(user: "2002");
     const string GenericUrl = "https://calendar.example.com/a.ics";
@@ -311,7 +326,7 @@ public class DeliveryTests
     }
 
     // SC-002, US1-6: an unconfirmed channel gets only its confirmation, and confirming later sends nothing earlier.
-    [Theory, MemberData(nameof(Types))]
+    [Theory, MemberData(nameof(AddressTypes))]
     public async Task OnlyTheConfirmationBeforeConsent(string type)
     {
         await using var d = await DeliveryHost.CreateAsync(type);
@@ -477,7 +492,7 @@ public class DeliveryTests
     }
 
     // US2-3, US2-6: a one-click unsubscribe stops sending; a new confirmation resumes it with no backfill.
-    [Theory, MemberData(nameof(Types))]
+    [Theory, MemberData(nameof(AddressTypes))]
     public async Task UnsubscribeAndConfirmAgain(string type)
     {
         await using var d = await DeliveryHost.CreateAsync(type);
@@ -553,6 +568,7 @@ public class DeliveryTests
         Assert.Equal(("en", "Europe/Amsterdam"), (a.Language, a.TimeZone.Id));
         Assert.Equal(("nl", "America/New_York"), (b.Language, b.TimeZone.Id));
 
+        if (type == WebPushChannel.TypeName) return; // a device has no confirmation
         var r = await d.PostAsync(d.S2, "/api/me/channels", new { type = d.C.Type, target = "c@example.nl" });
         Assert.Equal(HttpStatusCode.Created, r.StatusCode);
         await d.NotifyAsync(3);
@@ -561,7 +577,7 @@ public class DeliveryTests
     }
 
     // specs/012 FR-010, US3-5, US3-6: the email theme is read when the digest or test message is sent, not when it was queued.
-    [Theory, MemberData(nameof(Types))]
+    [Theory, MemberData(nameof(AddressTypes))]
     public async Task EmailThemeAtSendTime(string type)
     {
         await using var d = await DeliveryHost.CreateAsync(type);
@@ -601,7 +617,7 @@ public class DeliveryTests
     }
 
     // US4-1, US4-6, SC-005: an outage fails no channel, backs the type off, and then delivers once.
-    [Theory, MemberData(nameof(Types))]
+    [Theory, MemberData(nameof(AddressTypes))]
     public async Task OutageBacksOffTheType(string type)
     {
         await using var d = await DeliveryHost.CreateAsync(type);
@@ -721,7 +737,7 @@ public class DeliveryTests
     }
 
     // US4-3, US4-4: a permanent rejection fails only its channel; confirming again sends nothing from while it was failing.
-    [Theory, MemberData(nameof(Types))]
+    [Theory, MemberData(nameof(AddressTypes))]
     public async Task PermanentRejection(string type)
     {
         await using var d = await DeliveryHost.CreateAsync(type);
@@ -821,7 +837,7 @@ public class DeliveryTests
     }
 
     // US5-3, FR-016: never more than the configured messages per minute; the rest wait. Queued messages go first.
-    [Theory, MemberData(nameof(Types))]
+    [Theory, MemberData(nameof(AddressTypes))]
     public async Task RateLimit(string type)
     {
         var under = await DeliveryHost.UnderAsync(type);

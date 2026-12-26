@@ -158,6 +158,21 @@ public class SettingsTests
         Load(NullLogger.Instance, WithEmail((N + "Email:Username", "u"), (N + "Email:Password", "p")));
     }
 
+    // 019 contracts/api.md § Configuration.
+    [Fact]
+    public void WebPushKey()
+    {
+        var key = WebPushChannel.NewKey();
+        Load(NullLogger.Instance, (N + "WebPush:PrivateKey", key), (N + "PublicBaseUrl", "https://intheknow.example.nl"));
+        Assert.Contains(N + "PublicBaseUrl", Assert.Throws<InvalidOperationException>(() => Load(NullLogger.Instance, (N + "WebPush:PrivateKey", key))).Message);
+        foreach (var bad in new[] { "secret-not-a-key", key[..42], key + "AAAA", new string('A', 43), key + " x" })
+        {
+            var e = Assert.Throws<InvalidOperationException>(() => Load(NullLogger.Instance, (N + "WebPush:PrivateKey", bad), (N + "PublicBaseUrl", "https://intheknow.example.nl")));
+            Assert.Contains(N + "WebPush:PrivateKey", e.Message);
+            Assert.DoesNotContain(bad, e.ToString());
+        }
+    }
+
     // 004 contracts/configuration.md § Settings: each rule fails startup with a message naming the key.
     const string A = "InTheKnow:Accounts:";
 

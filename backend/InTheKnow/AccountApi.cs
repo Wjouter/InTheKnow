@@ -97,13 +97,17 @@ static class AccountApi
 
         auth.MapPost("/sign-out", async (ClaimsPrincipal user, HttpContext http, NpgsqlDataSource db, TimeProvider time) =>
         {
-            await EndSessionsAsync(db, "DELETE FROM session WHERE id = $1", user.SessionId(), "signedOut", user.AccountId(), time, http);
+            await EndAsync(db, async (conn, tx, ct) =>
+            {
+                await using var cmd = new NpgsqlCommand("DELETE FROM session WHERE id = $1", conn, tx) { Parameters = { new() { Value = user.SessionId() } } };
+                await cmd.ExecuteNonQueryAsync(ct);
+            }, "signedOut", user.AccountId(), time, http);
             return Results.NoContent();
         }).RequireAuthorization("awaitingOrSignedIn").WithMetadata(new AllowAwaitingCode());
 
         auth.MapPost("/sign-out-everywhere", async (ClaimsPrincipal user, HttpContext http, NpgsqlDataSource db, TimeProvider time) =>
         {
-            await EndSessionsAsync(db, "DELETE FROM session WHERE account_id = $1", user.AccountId(), "signedOutEverywhere", user.AccountId(), time, http);
+            await EndAsync(db, (conn, tx, ct) => Accounts.EndSessionsAsync(conn, tx, user.AccountId(), null, ct), "signedOutEverywhere", user.AccountId(), time, http);
             return Results.NoContent();
         });
 
@@ -308,12 +312,11 @@ static class AccountApi
             _ => isSignIn ? null : Problem(503, "try_again_later"),
         };
 
-    static async Task EndSessionsAsync(NpgsqlDataSource db, string sql, long arg, string type, long accountId, TimeProvider time, HttpContext http)
+    static async Task EndAsync(NpgsqlDataSource db, Func<NpgsqlConnection, NpgsqlTransaction, CancellationToken, Task> end, string type, long accountId, TimeProvider time, HttpContext http)
     {
         await using var conn = await db.OpenConnectionAsync(http.RequestAborted);
         await using var tx = await conn.BeginTransactionAsync(http.RequestAborted);
-        await using (var cmd = new NpgsqlCommand(sql, conn, tx) { Parameters = { new() { Value = arg } } })
-            await cmd.ExecuteNonQueryAsync(http.RequestAborted);
+        await end(conn, tx, http.RequestAborted);
         await SecurityLog.WriteAsync(conn, tx, type, accountId, time.GetUtcNow(), http.Connection.RemoteIpAddress, ct: http.RequestAborted);
         await tx.CommitAsync(http.RequestAborted);
     }

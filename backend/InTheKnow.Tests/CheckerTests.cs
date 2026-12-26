@@ -510,13 +510,14 @@ public class CheckerTests
         h.Http.Map[new Uri(link).AbsoluteUri] = "mt-nl.ics";
         var add = h.Subscriptions.AddLinkAsync(await TestHost.AccountAsync(h.Db.DataSource), link, Ct);
         await Harness.UntilAsync(() => h.Budget.EarliestFree(h.Now) == Harness.T0.AddSeconds(12));
-        while (!add.IsCompleted || h.Now < Harness.T0.AddSeconds(13))
+        // The clock stops here: the link is fetched by then, and storing it takes real time, not another slot's.
+        while (h.Now < Harness.T0.AddSeconds(13))
         {
             await h.RunAsync();
             h.Time.Advance(TimeSpan.FromSeconds(1));
             await Task.Yield();
         }
-        Assert.Null((await add).Error);
+        Assert.Null((await add.WaitAsync(TimeSpan.FromSeconds(20), Ct)).Error);
         Assert.Equal(1, h.Http.Count(new Uri(link).AbsoluteUri));
         Assert.Equal([Harness.T0, Harness.T0.AddSeconds(6), Harness.T0.AddSeconds(12)], Times(h, Harness.Mt));
     }

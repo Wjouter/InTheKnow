@@ -11,7 +11,8 @@ using NpgsqlTypes;
 namespace InTheKnow;
 
 sealed record ChannelRow(long Id, long Subscriber, string Type, string Target, string Status, string? FailureReason,
-                         DateTimeOffset? LastMessageAt, DateTimeOffset CreatedAt, bool AccountAddress = false);
+                         DateTimeOffset? LastMessageAt, DateTimeOffset CreatedAt, bool AccountAddress = false,
+                         string? DeviceName = null, long? DeviceSession = null); // 019: set for a device only
 
 // Error is the contracts/api.md `reason`; "not_found" means 404. Channel is also set with channel_not_active (US7-2).
 sealed record ChannelResult(ChannelRow? Channel, string? Error);
@@ -34,7 +35,8 @@ sealed partial class Channels(NpgsqlDataSource db, IEnumerable<IChannelType> typ
 {
     const int MaxConfirmations = 3, MaxTests = 5;
     static readonly TimeSpan ConfirmationValidity = TimeSpan.FromHours(48), Unused = TimeSpan.FromDays(30), Day = TimeSpan.FromDays(1);
-    const string Columns = "id, subscriber, type, target, status, failure_reason, last_message_at, created_at, is_account_address";
+    const string Columns = "id, subscriber, type, target, status, failure_reason, last_message_at, created_at, is_account_address, "
+        + "(SELECT d.name FROM push_device d WHERE d.channel_id = channel.id), (SELECT d.session_id FROM push_device d WHERE d.channel_id = channel.id)";
 
     [GeneratedRegex("^[A-Za-z0-9_-]{43}$")] private static partial Regex TokenShape();
 
@@ -60,7 +62,8 @@ sealed partial class Channels(NpgsqlDataSource db, IEnumerable<IChannelType> typ
 
     public async Task<ChannelResult> AddAsync(long subscriber, string type, string target, CancellationToken ct)
     {
-        if (Type(type) is not { } t) return Fail("invalid_type");
+        // A device is only turned on by the browser itself, through Devices (019).
+        if (type == WebPushChannel.TypeName || Type(type) is not { } t) return Fail("invalid_type");
         if (t.Normalize(target) is not { } normalized) return Fail("invalid_target");
         if (!t.Configured) return Fail("type_unavailable");
         await using var conn = await db.OpenConnectionAsync(ct);
@@ -203,7 +206,7 @@ sealed partial class Channels(NpgsqlDataSource db, IEnumerable<IChannelType> typ
     public Task<ChannelResult> RequestConfirmationAsync(long subscriber, long id, CancellationToken ct) =>
         TransitionAsync(subscriber, id, ct, async (conn, tx, row, now) =>
         {
-            if (row.Status is not ("awaitingConfirmation" or "unsubscribed" or "failing")) return "invalid_status";
+            if (row.Type == WebPushChannel.TypeName || row.Status is not ("awaitingConfirmation" or "unsubscribed" or "failing")) return "invalid_status";
             if (Type(row.Type) is not { Configured: true }) return "type_unavailable";
             if (await DeclinedAsync(conn, tx, subscriber, row.Target, ct)) return "target_declined";
             if (await CountAsync(conn, tx, id, "confirmation", now, ct) >= MaxConfirmations) return "confirmation_limit";
@@ -222,6 +225,12 @@ sealed partial class Channels(NpgsqlDataSource db, IEnumerable<IChannelType> typ
             return null;
         }, keepStatus: true);
 
+    // 019 FR-004: the notification that shows a device works counts as a test, and is left out when that limit is reached.
+    public async Task QueueFirstTestAsync(NpgsqlConnection conn, NpgsqlTransaction tx, long id, DateTimeOffset now, CancellationToken ct)
+    {
+        if (await CountAsync(conn, tx, id, "test", now, ct) < MaxTests) await QueueAsync(conn, tx, id, "test", now, ct);
+    }
+
     // FR-029a, research R10. The declined_address rows stay.
     public async Task CleanupAsync(DateTimeOffset now, CancellationToken ct = default)
     {
@@ -231,6 +240,8 @@ sealed partial class Channels(NpgsqlDataSource db, IEnumerable<IChannelType> typ
              DELETE FROM channel ch WHERE ch.status IN ('awaitingConfirmation', 'unsubscribed') AND ch.status_since < $1 AND NOT ch.is_account_address
                AND NOT EXISTS (SELECT 1 FROM channel_message m WHERE m.channel_id = ch.id AND m.kind = 'confirmation' AND m.sent_at >= $1)
              """, now - Unused),
+            // 019 FR-020: a device that is gone cannot come back by itself.
+            ($"DELETE FROM channel WHERE type = '{WebPushChannel.TypeName}' AND status = 'failing' AND status_since < $1", now - Unused),
             ("DELETE FROM channel_message WHERE requested_at < $1", now - Unused),
             ("DELETE FROM channel_message WHERE sent_at IS NULL AND requested_at < $1", now - settings.Options.Notifications.RetryWindow),
         })
@@ -430,7 +441,8 @@ sealed partial class Channels(NpgsqlDataSource db, IEnumerable<IChannelType> typ
 
     static ChannelRow Read(NpgsqlDataReader r) =>
         new(r.GetInt64(0), r.GetInt64(1), r.GetString(2), r.GetString(3), r.GetString(4), r.IsDBNull(5) ? null : r.GetString(5),
-            r.IsDBNull(6) ? null : r.GetFieldValue<DateTimeOffset>(6), r.GetFieldValue<DateTimeOffset>(7), r.GetBoolean(8));
+            r.IsDBNull(6) ? null : r.GetFieldValue<DateTimeOffset>(6), r.GetFieldValue<DateTimeOffset>(7), r.GetBoolean(8),
+            r.IsDBNull(9) ? null : r.GetString(9), r.IsDBNull(10) ? null : r.GetInt64(10));
 
     static ChannelResult Fail(string reason) => new(null, reason);
 

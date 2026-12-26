@@ -26,6 +26,13 @@ if (args is ["make-admin", ..])
     return 0;
 }
 
+// 019 research R13: prints a new key for InTheKnow:Notifications:WebPush:PrivateKey and changes nothing.
+if (args is ["make-push-key"])
+{
+    Console.WriteLine(WebPushChannel.NewKey());
+    return 0;
+}
+
 var builder = WebApplication.CreateBuilder(args);
 
 // DI factories, so WebApplicationFactory configuration overrides (applied at Build()) are visible to them.
@@ -44,7 +51,9 @@ builder.Services.AddSingleton<Subscriptions>();
 builder.Services.AddSingleton<Presets>();
 // notifications (003 T025)
 builder.Services.AddSingleton<IChannelType, EmailChannel>();
+builder.Services.AddSingleton<IChannelType, WebPushChannel>(); // 019
 builder.Services.AddSingleton<Channels>();
+builder.Services.AddSingleton<Devices>();
 builder.Services.AddSingleton<Notifier>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<Notifier>());
 // api (T058)

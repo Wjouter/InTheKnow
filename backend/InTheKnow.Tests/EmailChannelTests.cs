@@ -26,7 +26,7 @@ public partial class EmailChannelTests
 
     static EmailOptions Options => TestDb.Offline(EmailSettings(25)).Options.Notifications.Email;
 
-    static ChangeView View(long id, string kind, string? field, JsonNode? oldValue, JsonNode? newValue, string name = "Robotics",
+    internal static ChangeView View(long id, string kind, string? field, JsonNode? oldValue, JsonNode? newValue, string name = "Robotics",
                            DateTimeOffset? detected = null, long calendarId = 1)
     {
         var ev = new JsonObject { ["name"] = name, ["start"] = "2026-10-06T06:30:00Z", ["end"] = "2026-10-06T08:00:00Z", ["fields"] = new JsonObject() };
@@ -37,12 +37,12 @@ public partial class EmailChannelTests
     internal static Message Changes(string language, TimeZoneInfo zone, int notListed, params CalendarGroup[] groups) =>
         new(MessageKind.Changes, language, zone, null, null, $"{Public}/n/unsubscribe/UNSUB", null, groups, notListed);
 
-    static CalendarGroup Group(long id, string name, params ChangeItem[] items) =>
+    internal static CalendarGroup Group(long id, string name, params ChangeItem[] items) =>
         new(id, name, $"{Frontend}/calendars/{id}/notifications", items);
 
-    static readonly ChangeItem Room = new(View(1, "changed", "rooms", new JsonArray("AL00.A1.38"), new JsonArray("AL00.A1.20")), false);
-    static readonly ChangeItem Status = new(View(2, "changed", "status", "tentative", "confirmed"), true);
-    static readonly ChangeItem Time = new(View(3, "changed", "time",
+    internal static readonly ChangeItem Room = new(View(1, "changed", "rooms", new JsonArray("AL00.A1.38"), new JsonArray("AL00.A1.20")), false);
+    internal static readonly ChangeItem Status = new(View(2, "changed", "status", "tentative", "confirmed"), true);
+    internal static readonly ChangeItem Time = new(View(3, "changed", "time",
         new JsonObject { ["start"] = "2026-10-06T06:30:00Z", ["end"] = "2026-10-06T08:00:00Z" },
         new JsonObject { ["start"] = "2026-10-06T07:30:00Z", ["end"] = "2026-10-06T09:00:00Z" }), false);
 
@@ -598,7 +598,7 @@ public partial class EmailChannelTests
         AssertFooterBelowCard(html, Texts.Get(language, "changes.footer"));
     }
 
-    static JsonObject RangeOf(string start, string end) => new() { ["start"] = start, ["end"] = end };
+    internal static JsonObject RangeOf(string start, string end) => new() { ["start"] = start, ["end"] = end };
 
     // Every email shape in one language, for the snapshot test (SC-004) and the opt-in Mailpit preview.
     internal static IEnumerable<(string Name, Message Message)> EmailFixtures(string language)

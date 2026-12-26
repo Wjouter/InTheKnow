@@ -48,6 +48,8 @@ public class OwnershipTests
         ["PUT /api/me/notification-settings"] = ("{}", null),
         ["PUT /api/me/settings"] = ("""{"homePage":"combined"}""", null),
         ["GET /api/me/channel-types"] = (null, null),
+        ["POST /api/me/devices"] = ("{}", null),
+        ["POST /api/me/devices/link"] = ("{}", null),
         // US4 (T044)
         ["POST /api/me/2fa/setup"] = (null, null),
         ["POST /api/me/2fa/enable"] = ("""{"code":"000000"}""", null),

@@ -73,13 +73,16 @@ export const en = {
 		invalid_type: 'This kind of address isn’t available.',
 		invalid_target: 'Enter a valid email address.',
 		target_taken: 'You already added this address.',
-		channel_limit: 'You can add at most 5 addresses.',
+		channel_limit: 'You can add at most 5 email addresses.',
 		account_address: 'This is your account address, so it can’t be removed. Change it in your account settings.',
 		target_declined: 'The owner of this address said the notifications weren’t for them, so it can’t be used.',
-		channel_not_active: 'Test messages go only to confirmed addresses that aren’t paused.',
+		channel_not_active: 'Tests go only to addresses and devices that are active.',
 		confirmation_limit: 'Enough confirmation emails were sent to this address today.',
-		test_limit: 'Enough test messages were sent to this address today.',
-		type_unavailable: 'Email isn’t available right now. Try again later.',
+		test_limit: 'Enough tests were sent today.',
+		type_unavailable: 'This isn’t available right now. Try again later.',
+		// 019 devices
+		invalid_device: 'This browser gave no usable address for notifications. Try another browser.',
+		unknown_push_service: 'This browser uses a notification service that InTheKnow doesn’t know. Try another browser.',
 		invalid_order: 'Something went wrong. Try again.',
 		invalid_cursor: 'Something went wrong. Try again.',
 		invalid_home_page: 'Choose one of the home page options.'
@@ -99,7 +102,10 @@ export const en = {
 		serverError: 'The calendar server answered with an error.',
 		mailRejected: 'The mail server rejected this address.',
 		mailDeferred: 'The mail server refused it for now.',
-		mailUnreachable: 'The mail server can’t be reached.'
+		mailUnreachable: 'The mail server can’t be reached.',
+		deviceGone: 'This device no longer accepts notifications. Turn them on again on that device, or remove it here.',
+		pushDeferred: 'The notification service of this device can’t be reached or is busy. InTheKnow tries again.',
+		pushRefused: 'The notification service of this device refused the notification.'
 	},
 	wait: (duration: string) => `Try again in ${duration}.`,
 	wordmarkLabel: 'InTheKnow, home',
@@ -461,12 +467,127 @@ export const en = {
 	},
 	calendarNotifications: {
 		title: 'Notifications',
-		notify: 'Email me about changes',
+		notify: 'Notify me about changes',
 		notifyHint: 'Turned off, changes to this calendar still show in the app.',
 		label: 'Label',
-		labelHint: (name: string) => `The name emails use for this calendar. Leave it empty to use “${name}”.`,
-		where: 'Where notifications go (your email addresses) is on the Notifications tab of your settings:',
-		whereLink: 'email addresses'
+		labelHint: (name: string) => `The name emails and notifications use for this calendar. Leave it empty to use “${name}”.`,
+		where: 'Where notifications go is on the Notifications tab of your settings:',
+		whereLink: 'devices and email addresses'
+	},
+	devices: {
+		title: 'Devices',
+		intro: 'A change shows as a notification on these devices.',
+		onThisDevice: 'On this device',
+		thisDevice: 'This device',
+		lastMessage: (when: string) => `Last notification: ${when}`,
+		none: 'No device gets notifications yet.',
+		limit: 'You can turn on notifications on at most 5 devices. Remove one first.',
+		turnOn: 'Turn on notifications on this device',
+		turningOn: 'Turning on…',
+		on: 'Notifications are on for this device.',
+		emailToo: 'Changes also keep coming by email. You can pause your address below.',
+		unavailable: 'Notifications on devices aren’t available on this server.',
+		homeScreenFirst: 'On an iPhone or iPad, notifications work only when InTheKnow is on your Home Screen. This takes about a minute.',
+		refused: 'Notifications from InTheKnow are blocked on this device. This is how to allow them:',
+		unanswered: 'Notifications are still off, because you didn’t allow them.',
+		failed: 'Turning on didn’t work. Check your connection and try again. Some browsers can’t do this; then use another one.',
+		guide: 'Steps for iPhone, iPad, Android and computers',
+		removeTitle: 'Remove this device?',
+		removeBody: (name: string) => `No more notifications go to ${name}. You can turn them on again on that device.`
+	},
+	app: {
+		title: 'InTheKnow as an app',
+		intro: 'Put InTheKnow on your Home Screen. It then opens from its own icon, in its own window, and can send you a notification when your timetable changes.',
+		thisDevice: 'this device',
+		installed: 'You opened InTheKnow as an app. This step is done.',
+		added: 'InTheKnow is being added. Open it from the new icon.',
+		failed: 'That didn’t work. Follow the steps below instead.',
+		install: 'Install InTheKnow',
+		toNotifications: 'Turn on notifications',
+		reasons: {
+			iosTooOld: 'Not available on this device: your iPhone or iPad needs iOS or iPadOS 16.4 or later. Look for an update in Settings, General, Software Update.',
+			insideApp: 'Not available here, because InTheKnow is open inside another app. Open it in your own browser, such as Safari, Chrome or Samsung Internet.',
+			browser: 'Not available here: this browser can’t show notifications. Try an up-to-date Chrome, Samsung Internet, Firefox, Edge or Safari, not in a private window.'
+		},
+		kinds: { apple: 'iPhone and iPad', android: 'Android', computer: 'Computer' },
+		steps: {
+			apple: {
+				home: {
+					title: 'Put InTheKnow on your Home Screen',
+					steps: [
+						'You need iOS or iPadOS 16.4 or later. Open InTheKnow in Safari.',
+						'Tap the Share button: a square with an arrow pointing up. If you don’t see it, tap the button with three dots first.',
+						'Choose “Add to Home Screen”. You may have to scroll down. If it isn’t there, tap “Edit Actions” at the bottom and add it.',
+						'If you see “Open as Web App”, leave it on. Tap “Add”.'
+					]
+				},
+				on: {
+					title: 'Turn on notifications',
+					steps: [
+						'Open InTheKnow from the new icon. You may have to sign in again.',
+						'Go to Settings, Notifications, and tap “Turn on notifications on this device”.',
+						'Tap “Allow”.'
+					]
+				},
+				again: {
+					title: 'Notifications are blocked',
+					steps: ['Open the Settings app of your iPhone or iPad, and tap “Notifications”.', 'Choose InTheKnow and turn on “Allow Notifications”.', 'Open InTheKnow again.']
+				}
+			},
+			android: {
+				chrome: {
+					title: 'Add InTheKnow in Chrome (optional)',
+					steps: ['Tap the menu: three dots at the top right.', 'Choose “Add to Home screen” or “Install app”.', 'Tap “Install” or “Add”.']
+				},
+				samsung: {
+					title: 'Add InTheKnow in Samsung Internet (optional)',
+					steps: ['Tap the menu: three lines at the bottom right.', 'Choose “Add page to”, then “Home screen”.', 'Tap “Install” or “Add”.']
+				},
+				on: {
+					title: 'Turn on notifications',
+					steps: [
+						'Open InTheKnow from its icon, or in your browser.',
+						'Go to Settings, Notifications, and tap “Turn on notifications on this device”.',
+						'Tap “Allow”. Android may ask it a second time for your browser.'
+					]
+				},
+				again: {
+					title: 'Notifications are blocked',
+					steps: [
+						'In the browser: tap the symbol to the left of the address, then “Permissions” or “Site settings”, and allow notifications.',
+						'If that isn’t enough, Android itself blocks them: open the Settings app of your phone, go to Apps, choose your browser (or InTheKnow, if you installed it), then Notifications, and turn them on.',
+						'Open this page again.'
+					]
+				}
+			},
+			computer: {
+				on: {
+					title: 'Turn on notifications',
+					steps: [
+						'Go to Settings, Notifications, and press “Turn on notifications on this device”.',
+						'Choose “Allow”.',
+						'Notifications come while your browser is running. You don’t need to keep InTheKnow open.'
+					]
+				},
+				again: {
+					title: 'Notifications are blocked',
+					steps: [
+						'Click the symbol to the left of the address, and allow notifications. In Safari: Safari, Settings, Websites, Notifications.',
+						'Check in the settings of your computer that your browser may show notifications.',
+						'Open this page again.'
+					]
+				}
+			}
+		},
+		hints: {
+			label: 'Tip',
+			app: 'InTheKnow can be an app on your Home Screen.',
+			appLink: 'See how',
+			push: 'Get a notification when your timetable changes.',
+			pushLink: 'Turn on',
+			dismiss: 'Don’t show this again',
+			later: 'You can find this later in Settings, App.'
+		}
 	},
 	channels: {
 		title: 'Email addresses',
@@ -485,9 +606,9 @@ export const en = {
 			added: 'Open the email we sent to that address to confirm it.',
 			paused: 'Paused.',
 			resumed: 'Resumed.',
-			tested: 'Test email sent.',
+			tested: 'Test sent.',
 			resent: 'Confirmation email sent.',
-			removed: 'Address removed.'
+			removed: 'Removed.'
 		},
 		removeTitle: 'Remove this address?',
 		removeBody: (target: string) => `No more emails go to ${target}.`,
@@ -496,7 +617,7 @@ export const en = {
 		address: 'Email address',
 		addSubmit: 'Add address',
 		unavailable: 'Adding addresses isn’t available right now.',
-		languageNote: 'Emails use the language and time zone on',
+		languageNote: 'Emails and notifications use the language and time zone on',
 		perCalendarNote: 'Each calendar’s notifications and label are on its page in'
 	},
 	stepUp: {
@@ -516,7 +637,7 @@ export const en = {
 		deleteIntro: 'This removes your account and everything in it, for good.',
 		deleteTitle: 'Delete your account?',
 		deleteBody: 'This deletes, for good:',
-		deleteList: ['your calendars and their changes', 'your filters and presets', 'your email addresses for notifications', 'your account'],
+		deleteList: ['your calendars and their changes', 'your filters and presets', 'your devices and email addresses for notifications', 'your account'],
 		deleteConfirm: 'Delete my account',
 		deleted: 'Your account is deleted.'
 	},
@@ -675,7 +796,8 @@ export const en = {
 			checking: 'The check starts within a few seconds. Reload the page to see the result.'
 		},
 		email: {
-			tab: 'Email',
+			tab: 'Email and devices',
+			devices: 'Notifications on devices',
 			email: 'Email',
 			configured: 'Configured',
 			notConfigured: 'Not configured',
@@ -696,7 +818,8 @@ export const en = {
 		account: 'Account',
 		security: 'Sign-in & security',
 		preferences: 'Preferences',
-		notifications: 'Notifications'
+		notifications: 'Notifications',
+		app: 'App'
 	},
 	about: {
 		link: 'About',

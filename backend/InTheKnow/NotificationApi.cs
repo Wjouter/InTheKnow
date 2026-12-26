@@ -20,7 +20,7 @@ static class NotificationApi
         const string channel = channels + "/{channelId:long}";
 
         me.MapGet(channels, async (ClaimsPrincipal user, Channels c, CancellationToken ct) =>
-            Results.Json(new { items = (await c.ListAsync(user.AccountId(), ct)).Select(ChannelJson) }));
+            Results.Json(new { items = (await c.ListAsync(user.AccountId(), ct)).Select(ch => ChannelJson(ch, user)) }));
 
         me.MapPost(channels, async (ClaimsPrincipal user, JsonNode? body, Channels c, CancellationToken ct) =>
         {
@@ -28,16 +28,32 @@ static class NotificationApi
             if (type is null) return Problem(400, "invalid_type");
             if (target is null) return Problem(400, "invalid_target");
             var r = await c.AddAsync(user.AccountId(), type, target, ct);
-            return r.Error is null ? Results.Json(ChannelJson(r.Channel!), statusCode: 201) : Error(r);
+            return r.Error is null ? Results.Json(ChannelJson(r.Channel!, user), statusCode: 201) : Error(r);
+        });
+
+        // 019: this browser's own subscription. `link` only ties a device that is already on (research R4).
+        me.MapPost("/devices", async (ClaimsPrincipal user, JsonNode? body, HttpContext http, Devices d, CancellationToken ct) =>
+        {
+            var (device, error) = Subscription(body);
+            if (error is not null) return Problem(400, error);
+            var r = await d.TurnOnAsync(user.AccountId(), user.SessionId(), device!, http.Request.Headers.UserAgent, ct);
+            return r.Error is null ? Results.Json(ChannelJson(r.Channel!, user), statusCode: 201) : Error(r);
+        });
+        me.MapPost("/devices/link", async (ClaimsPrincipal user, JsonNode? body, Devices d, CancellationToken ct) =>
+        {
+            var (device, error) = Subscription(body);
+            if (error is not null) return Problem(400, error);
+            (var linked, error) = await d.LinkAsync(user.AccountId(), user.SessionId(), device!, ct);
+            return error is null ? Results.Json(new { linked }) : Problem(503, error);
         });
 
         me.MapDelete(channel, async (ClaimsPrincipal user, long channelId, Channels c, CancellationToken ct) =>
             (await c.RemoveAsync(user.AccountId(), channelId, ct)) is { Error: not null } r ? Error(r) : Results.NoContent());
 
         me.MapPost(channel + "/pause", (ClaimsPrincipal user, long channelId, Channels c, CancellationToken ct) =>
-            Step(() => c.PauseAsync(user.AccountId(), channelId, ct), r => Results.Json(ChannelJson(r.Channel!))));
+            Step(() => c.PauseAsync(user.AccountId(), channelId, ct), r => Results.Json(ChannelJson(r.Channel!, user))));
         me.MapPost(channel + "/resume", (ClaimsPrincipal user, long channelId, Channels c, CancellationToken ct) =>
-            Step(() => c.ResumeAsync(user.AccountId(), channelId, ct), r => Results.Json(ChannelJson(r.Channel!))));
+            Step(() => c.ResumeAsync(user.AccountId(), channelId, ct), r => Results.Json(ChannelJson(r.Channel!, user))));
         me.MapPost(channel + "/confirmation", (ClaimsPrincipal user, long channelId, Channels c, CancellationToken ct) =>
             Step(() => c.RequestConfirmationAsync(user.AccountId(), channelId, ct), _ => Results.StatusCode(202)));
         me.MapPost(channel + "/test", (ClaimsPrincipal user, long channelId, Channels c, CancellationToken ct) =>
@@ -65,7 +81,8 @@ static class NotificationApi
 
         // The types an account can add now (US6-3), and the admin's status per type (FR-030a).
         me.MapGet("/channel-types", (IEnumerable<IChannelType> types) =>
-            Results.Json(new { items = types.Where(t => t.Configured).OrderBy(t => t.Name, StringComparer.Ordinal).Select(t => new { type = t.Name }) }));
+            Results.Json(new { items = types.Where(t => t.Configured).OrderBy(t => t.Name, StringComparer.Ordinal)
+                .Select(t => t is WebPushChannel p ? new { type = t.Name, publicKey = p.PublicKey } : (object)new { type = t.Name }) }));
 
         Admin(app).MapGet("/channel-types", async (Notifier notifier, CancellationToken ct) => Results.Json(new
         {
@@ -100,6 +117,9 @@ static class NotificationApi
         }
     }
 
+    static (PushSubscription? Value, string? Error) Subscription(JsonNode? body) => WebPushChannel.Parse(
+        FilterRules.Text(Field(body, "endpoint")), FilterRules.Text(Field(body, "p256dh")), FilterRules.Text(Field(body, "auth")));
+
     static JsonNode? Field(JsonNode? body, string key) => (body as JsonObject)?[key];
 
     static async Task<IResult> Step(Func<Task<ChannelResult>> run, Func<ChannelResult, IResult> ok)
@@ -120,16 +140,17 @@ static class NotificationApi
     };
 
     // contracts/api.md § Channel. The account id is not part of it.
-    static object ChannelJson(ChannelRow c) => new
+    static object ChannelJson(ChannelRow c, ClaimsPrincipal user) => new
     {
         id = c.Id,
         type = c.Type,
-        target = c.Target,
+        target = c.Type == WebPushChannel.TypeName ? c.DeviceName : c.Target, // never anything of a device's address (019 FR-022)
         status = c.Status,
         failureReason = c.FailureReason,
         lastMessageAt = c.LastMessageAt?.UtcDateTime, // UtcDateTime: serialised with Z, as 001's timestamps are
         createdAt = c.CreatedAt.UtcDateTime,
         accountAddress = c.AccountAddress, // 004 FR-028
+        current = c.DeviceSession == user.SessionId(), // 019 FR-015: the device that asks
     };
 
     static string? Result(string action, PageOutcome outcome) => outcome switch

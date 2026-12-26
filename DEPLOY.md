@@ -32,7 +32,7 @@ All settings live in one file, `.env`, next to `compose.yaml`. Copy it from the 
 - One `NAME=value` per line. `#` starts a comment.
 - Wrap a value in **single quotes** if it contains `$`, `#`, a space or a quote: `SMTP_PASSWORD='pa$s #1'`.
   Compose expands `$` in unquoted and double-quoted values.
-- Run `chmod 600 .env`. It holds the database and SMTP passwords.
+- Run `chmod 600 .env`. It holds the database and SMTP passwords and the key for notifications.
 - Upgrades never change this file.
 
 ### Required
@@ -58,6 +58,7 @@ and no fragment. The API checks this at startup. If its log names `InTheKnow:Not
 | `SMTP_PORT` | `587` | SMTP port |
 | `SMTP_USERNAME` | empty | SMTP sign-in; set together with the password |
 | `SMTP_PASSWORD` | empty | SMTP sign-in |
+| `PUSH_PRIVATE_KEY` | empty | notifications on phones and computers, see [below](#notifications-on-devices). Empty: not available |
 | `WEB_PORT` | `3000` | host port of the web interface, on `127.0.0.1` |
 | `API_PORT` | `5000` | host port of the API, on `127.0.0.1` (the proxy sends `/n/…` here) |
 | `STACK_SUBNET` | `172.30.250.0/24` | the stack's network and the API's trusted proxies. Change it only if `up` reports that the pool overlaps. |
@@ -68,6 +69,24 @@ Any other API setting can be set under its environment name, for example `InTheK
 [003](specs/003-notification-channels/contracts/configuration.md) and
 [004](specs/004-accounts-login/contracts/configuration.md).
 
+### Notifications on devices
+
+Students can get a notification on their phone or computer when a timetable changes, next to email. For that the server needs
+a key of its own. Make one, once the required settings are in `.env`:
+
+```bash
+docker compose run --rm --no-deps api make-push-key
+```
+
+Set what it prints as `PUSH_PRIVATE_KEY` in `.env` and run `docker compose up -d`. The key is a secret, like a password.
+
+- **Keep this key**, also in your backup of `.env`. Each student's device is tied to it. With another key, notifications stop on
+  every device until the student turns them on again there.
+- The server sends to the delivery service of each browser, over HTTPS (port 443). If a firewall limits outgoing
+  connections, allow `fcm.googleapis.com` (Chrome, Samsung Internet), `*.push.apple.com` (iPhone, iPad, Safari),
+  `*.push.services.mozilla.com` (Firefox) and `*.notify.windows.com` (Edge). These services see when a device gets a
+  notification, but not what is in it: only the device can read that.
+
 ### Set by the stack
 
 These are set in `compose.yaml` and override `.env`, so setting them there has no effect. Use the named settings
@@ -77,6 +96,7 @@ above instead.
 - `InTheKnow__Accounts__TrustedProxies__0` to `__2`
 - `InTheKnow__Notifications__PublicBaseUrl`, `InTheKnow__Notifications__FrontendBaseUrl`
 - `InTheKnow__Notifications__Email__Host`, `__Port`, `__Username`, `__Password`, `__FromAddress`
+- `InTheKnow__Notifications__WebPush__PrivateKey`
 
 ### Changing the database password
 
@@ -403,6 +423,8 @@ Download with `gh release download vX.Y.Z -R Wjouter/InTheKnow`, and sign the se
   volume was created earlier with a different `POSTGRES_PASSWORD`, and PostgreSQL ignores the new one. Put the old
   password back, or change it as in [Changing the database password](#changing-the-database-password). If the
   volume holds nothing you need, `docker compose down -v` and `up -d` start fresh.
+- **Notifications don't arrive, and `docker compose logs api` shows `(web-push): send failed`**: `push_unreachable` means
+  a firewall blocks the delivery service, `push_403` that the key changed. See [Notifications on devices](#notifications-on-devices).
 - **`make-admin` says the database schema is behind**: the API hasn't finished starting. Wait for `healthy`.
 - **An upgrade failed during a migration**: restore the pre-upgrade backup. See
   [Upgrade and rollback](#upgrade-and-rollback).

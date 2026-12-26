@@ -48,6 +48,7 @@ The [coverage table](#coverage-every-api-action-and-the-page-that-offers-it-sc-0
 | `/settings/security` | **Sign-in & security** tab: password (change, or add when `hasPassword` is false), 2FA status, recovery codes left + generate new, turn 2FA off, sign-in methods with last use (remove), devices with last use and the current one marked (sign out one, sign out everywhere) | `?/setPassword` ⬆, `?/newRecoveryCodes`, `?/disable2fa` ⬆, `?/removeMethod` ⬆, `?/endSession`, `?/signOutEverywhere`, `?/reauthenticate` |
 | `/settings/security/two-factor` | Setup: QR code (from `uri`) + the secret as text, a code field. After enabling, the 10 recovery codes shown once, with copy, download and a warning before leaving (US6-2, edge case "Recovery codes not saved") | `?/start`, `?/enable` |
 | `/settings/preferences` | **Preferences** tab: language, time zone (or "Default (zone)"), home page | `?/save` |
+| `/settings/app` | **App** tab: how to set up InTheKnow as an app and turn on notifications ([019](../../019-web-push-notifications/contracts/device.md)) | none |
 | `/notifications` | **Notifications** tab: channels with status and allowed actions, the add form (or "not available right now"), a note that the language and time zone on Preferences apply to emails, and a note linking to `/calendars` for the per-calendar settings (US4-10, US4-11) | `?/add`, `?/pause`, `?/resume`, `?/test`, `?/resend`, `?/remove` |
 
 ⬆ = the API may answer `reauthentication_required`. The page then opens the step-up dialog and resubmits (research

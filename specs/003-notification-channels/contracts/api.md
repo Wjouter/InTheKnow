@@ -24,6 +24,8 @@ the end of this file) are the only exception (FR-030).
 
 - `status` is one of `awaitingConfirmation`, `active`, `paused`, `unsubscribed` or `failing`.
 - `failureReason` is `null` unless the status is `failing`.
+- Since [019](../../019-web-push-notifications/contracts/api.md) there is a second type, `web-push`, for devices: it adds
+  `current`, and its `target` is the device's name.
 - `target` is returned only on this subscriber's own routes (FR-020).
 - `accountAddress` (004 FR-028) is `true` for the account's own address channel, created when the account is confirmed.
 

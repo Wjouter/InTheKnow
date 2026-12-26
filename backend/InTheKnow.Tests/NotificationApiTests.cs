@@ -39,8 +39,9 @@ public class NotificationApiTests
 
         var (status, body) = await Add("""{"type":"email","target":" a@example.nl "}""");
         Assert.Equal(HttpStatusCode.Created, status);
-        Assert.Equal(["id", "type", "target", "status", "failureReason", "lastMessageAt", "createdAt", "accountAddress"], body!.AsObject().Select(kv => kv.Key));
+        Assert.Equal(["id", "type", "target", "status", "failureReason", "lastMessageAt", "createdAt", "accountAddress", "current"], body!.AsObject().Select(kv => kv.Key));
         Assert.False(body["accountAddress"]!.GetValue<bool>());
+        Assert.False(body["current"]!.GetValue<bool>());
         Assert.Equal(("email", A, "awaitingConfirmation"), (body["type"]!.GetValue<string>(), body["target"]!.GetValue<string>(), body["status"]!.GetValue<string>()));
         Assert.Matches(@"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z$", body["createdAt"]!.GetValue<string>()); // UTC with Z, as in 001
         Assert.Null(body["failureReason"]);

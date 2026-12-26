@@ -13,7 +13,7 @@
 	{#each data.types as c (c.type)}
 		<section class="section">
 			<div class="head">
-				<h2>{c.type === 'email' ? w.email : c.type}</h2>
+				<h2>{c.type === 'email' ? w.email : c.type === 'web-push' ? w.devices : c.type}</h2>
 				<Badge tone={c.configured ? 'green' : 'neutral'}>{c.configured ? w.configured : w.notConfigured}</Badge>
 			</div>
 			<dl>

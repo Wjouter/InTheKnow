@@ -324,7 +324,7 @@ sealed class SignIn(NpgsqlDataSource db, IPasswordHasher<Account> hasher, Thrott
     public static string Device(string? userAgent)
     {
         var ua = userAgent ?? "";
-        string? browser = ua.Contains("Edg/") ? "Edge" : ua.Contains("OPR/") ? "Opera" : ua.Contains("Firefox/") ? "Firefox"
+        string? browser = ua.Contains("SamsungBrowser/") ? "Samsung Internet" : ua.Contains("Edg/") || ua.Contains("EdgA/") ? "Edge" : ua.Contains("OPR/") ? "Opera" : ua.Contains("Firefox/") ? "Firefox"
             : ua.Contains("Chrome/") ? "Chrome" : ua.Contains("Safari/") ? "Safari" : null;
         string? system = ua.Contains("Windows") ? "Windows" : ua.Contains("Android") ? "Android" : ua.Contains("iPhone") || ua.Contains("iPad") ? "iOS"
             : ua.Contains("Mac OS X") ? "macOS" : ua.Contains("Linux") ? "Linux" : null;

@@ -189,7 +189,7 @@ sealed class EmailChannel(Settings settings) : IChannelType
 
     static string Arg(Message m, string key) => m.Args?.GetValueOrDefault(key) ?? "";
 
-    static string Subject(Message m) => m.Kind switch
+    internal static string Subject(Message m) => m.Kind switch
     {
         MessageKind.Confirmation => Texts.Get(m.Language, "subject.confirmation"),
         MessageKind.Account => Texts.Get(m.Language, $"account.{m.AccountKind}.subject"),
@@ -209,6 +209,8 @@ sealed class EmailChannel(Settings settings) : IChannelType
 
         // The inline colours for this message's theme; the class hooks are written in every theme (research R3).
         readonly EmailPalette P = EmailPalette.For(m.Theme);
+
+        readonly ChangeText C = new(m.Language, m.TimeZone);
 
         // E(s) cut to MaxValueBytes encoded, whole text elements only, so no character or entity is split (R8).
         static string Short(string s)
@@ -293,7 +295,7 @@ sealed class EmailChannel(Settings settings) : IChannelType
         {
             var c = item.Change;
             var title = c.EventName + (item.LowPriority ? $" ({T("changes.lowPriority")})" : "");
-            string[] lines = [When(c), What(c), Texts.Format(m.Language, "changes.detectedAt", Date(c.DetectedAt))];
+            string[] lines = [C.When(c), C.What(c), Texts.Format(m.Language, "changes.detectedAt", C.Date(c.DetectedAt))];
             text.Append("- ").Append(title).Append('\n');
             foreach (var l in lines) text.Append("  ").Append(l).Append('\n');
 
@@ -304,12 +306,12 @@ sealed class EmailChannel(Settings settings) : IChannelType
                 ("removed", _) => ("d-rm", P.RemovedFg, P.RemovedBg),
                 _ => ("d-fd", P.FieldFg, P.FieldBg),
             };
-            var label = LabelText(c);
+            var label = C.LabelText(c);
             var what = c.Kind switch
             {
-                "added" or "removed" => WhereOf(c) is { } w ? Short(w) : null,
+                "added" or "removed" => C.WhereOf(c) is { } w ? Short(w) : null,
                 _ when c.Field == "time" => null,
-                _ => $"{Short(Value(c.OldValue))} → {Short(Value(c.NewValue))}",
+                _ => $"{Short(C.Value(c.OldValue))} → {Short(C.Value(c.NewValue))}",
             };
             html.Append($"<div class=\"d-rw{(item.LowPriority ? " d-mt" : "")}\" style=\"border-top:1px solid {P.Border};padding:12px 0{(item.LowPriority ? $";color:{P.Muted}" : "")}\">")
                 .Append($"<span class=\"{hook}\" style=\"display:inline-block;padding:2px 6px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:{fg};background-color:{bg}\">").Append(E(label)).Append("</span> ")
@@ -319,64 +321,6 @@ sealed class EmailChannel(Settings settings) : IChannelType
             if (what is not null) html.Append("<div style=\"margin-top:4px\">").Append(what).Append("</div>");
             html.Append($"<div class=\"d-mt\" style=\"margin-top:4px;font-size:12px;color:{P.Muted}\">").Append(E(lines[2])).Append("</div></div>");
         }
-
-        string LabelText(ChangeView c) => c.Kind switch
-        {
-            "added" or "removed" => T("kind." + c.Kind),
-            _ when c.Field == "time" => T("kind.time"),
-            _ => KindName(c.Field!),
-        };
-
-        // Where an added or removed event is or was (FR-019).
-        string? WhereOf(ChangeView c) => (c.Kind == "added" ? c.NewValue : c.OldValue)?["fields"] is JsonObject f ? Where(f) : null;
-
-        // The event's date and time; before → after for a time change.
-        string When(ChangeView c) => c is { Kind: "changed", Field: "time" }
-            ? $"{Value(c.OldValue)} → {Value(c.NewValue)}"
-            : (c.EventAfter ?? (c.Kind == "added" ? c.NewValue : null) ?? c.EventBefore ?? c.OldValue) is JsonObject s && Range(s) is { } r
-                ? r
-                : Date(c.EventStartsAt);
-
-        // What changed: the kind name, with its old and new value for a field change.
-        string What(ChangeView c) => c.Kind switch
-        {
-            // FR-019: an added or removed event shows where it is or was.
-            "added" or "removed" => WhereOf(c) is { } w
-                ? $"{T("kind." + c.Kind)}: {w}"
-                : T("kind." + c.Kind),
-            _ when c.Field == "time" => T("kind.time"),
-            _ => $"{KindName(c.Field!)}: {Value(c.OldValue)} → {Value(c.NewValue)}",
-        };
-
-        // The rooms, else the location, as recorded.
-        string? Where(JsonObject fields) => fields["rooms"] is JsonArray { Count: > 0 } ? Value(fields["rooms"]) : FilterRules.Text(fields["location"]);
-
-        string KindName(string field) => field switch
-        {
-            "type" => T("kind.activityType"),
-            "name" or "status" or "location" or "description" or "rooms" or "teachers" or "groups" => T("kind." + field),
-            _ when field.StartsWith("details.", StringComparison.Ordinal) => field["details.".Length..],
-            _ => field,
-        };
-
-        string Value(JsonNode? v) => v switch
-        {
-            JsonArray a when a.Count > 0 => string.Join(", ", a.Select(x => FilterRules.Text(x) ?? x?.ToJsonString() ?? "")),
-            JsonObject o => Range(o) ?? o.ToJsonString(),
-            JsonValue s when FilterRules.Text(s) is { Length: > 0 } t => t,
-            JsonValue s when s.GetValueKind() != System.Text.Json.JsonValueKind.String => s.ToJsonString(),
-            _ => "–",
-        };
-
-        string? Range(JsonObject s)
-        {
-            if (!DateTimeOffset.TryParse(FilterRules.Text(s["start"]), null, System.Globalization.DateTimeStyles.AssumeUniversal, out var start)) return null;
-            if (!DateTimeOffset.TryParse(FilterRules.Text(s["end"]), null, System.Globalization.DateTimeStyles.AssumeUniversal, out var end)) return Date(start);
-            var (a, b) = (TimeZoneInfo.ConvertTime(start, m.TimeZone), TimeZoneInfo.ConvertTime(end, m.TimeZone));
-            return a.Date == b.Date ? $"{Date(start)}–{b:HH:mm}" : $"{Date(start)} – {Date(end)}";
-        }
-
-        string Date(DateTimeOffset t) => Texts.Date(m.Language, m.TimeZone, t);
     }
 }
 

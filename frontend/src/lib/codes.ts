@@ -1,6 +1,6 @@
 import type { Dict } from '#lib/i18n/index.ts';
 
-// Every reason the API can send to a route the frontend calls (001 to 005 contracts/api.md), plus the frontend's own
+// Every reason the API can send to a route the frontend calls (001 to 005 and 019 contracts/api.md), plus the frontend's own
 // `unavailable` and `unknown`. codes.test.ts keeps this list complete, and svelte-check keeps the dictionaries
 // complete (SC-009, research R10).
 export const reasons = [
@@ -87,6 +87,9 @@ export const reasons = [
 	'confirmation_limit',
 	'test_limit',
 	'type_unavailable',
+	// 019 devices
+	'invalid_device',
+	'unknown_push_service',
 	// 005 additions
 	'invalid_order',
 	'invalid_cursor',
@@ -127,6 +130,10 @@ export function channelFailureMessage(code: string, t: Dict): string {
 	const smtp = /^smtp_([45])\d\d$/.exec(code);
 	if (smtp) return smtp[1] === '5' ? t.patterns.mailRejected : t.patterns.mailDeferred;
 	if (code === 'unreachable') return t.patterns.mailUnreachable;
+	// 019 research R6
+	if (code === 'device_gone') return t.patterns.deviceGone;
+	if (/^push_(unreachable|429|5\d\d)$/.test(code)) return t.patterns.pushDeferred;
+	if (/^push_\d{3}$/.test(code)) return t.patterns.pushRefused;
 	return t.reasons.unknown;
 }
 
